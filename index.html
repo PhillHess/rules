@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Таблиця</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #ffffff; --text: #1d1d1b; --muted: #6b6b66;
+    --line: #e4e4df; --head: #f0f0ec; --accent: #2f6fdf; --hover: #f3f6fd;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161615; --card: #1f1f1d; --text: #ececea; --muted: #a0a09a;
+      --line: #33332f; --head: #2a2a27; --accent: #7aa7ff; --hover: #25293a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { max-width: 1200px; margin: 0 auto; padding: 24px 16px 8px; }
+  h1 { margin: 0 0 4px; font-size: 24px; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+         max-width: 1200px; margin: 0 auto; padding: 8px 16px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tabs button { border: 1px solid var(--line); background: var(--card); color: var(--text);
+                 padding: 6px 12px; border-radius: 999px; cursor: pointer; font: inherit; }
+  .tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  input[type=search] { flex: 1 1 220px; min-width: 0; padding: 8px 12px; font: inherit;
+                       border: 1px solid var(--line); border-radius: 8px;
+                       background: var(--card); color: var(--text); }
+  main { max-width: 1200px; margin: 0 auto; padding: 8px 16px 40px; }
+  .wrap { overflow: auto; background: var(--card); border: 1px solid var(--line);
+          border-radius: 10px; max-height: calc(100vh - 170px); }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left;
+           vertical-align: top; white-space: pre-wrap; }
+  th { position: sticky; top: 0; background: var(--head); cursor: pointer; user-select: none;
+       font-weight: 600; white-space: nowrap; }
+  th .arrow { color: var(--muted); font-size: 11px; margin-left: 4px; }
+  tbody tr:hover { background: var(--hover); }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  a { color: var(--accent); }
+  .msg { padding: 24px; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Таблиця</h1>
+  <div class="meta" id="meta">Завантажую…</div>
+</header>
+<div class="bar">
+  <div class="tabs" id="tabs"></div>
+  <input type="search" id="q" placeholder="Пошук по таблиці…" aria-label="Пошук">
+</div>
+<main>
+  <div class="wrap"><div class="msg" id="msg">Завантажую дані з Google Таблиці…</div>
+    <table id="tbl" hidden><thead></thead><tbody></tbody></table></div>
+</main>
+
+<script>
+/* ===================== НАЛАШТУВАННЯ ===================== */
+const CONFIG = {
+  // ID таблиці (частина посилання між /d/ і /edit)
+  sheetId: "1OSKHwDDtfdYiAhUr0VnFK7fJZ1Zy0ROm71YDgl9pgKY",
+  // Заголовок сторінки
+  title: "Таблиця",
+  // Аркуші, які показувати. gid — число після "gid=" в посиланні на аркуш.
+  // Можна додати кілька: { name: "Аркуш 2", gid: "123456" }
+  sheets: [
+    { name: "Основний", gid: "194926165" },
+  ],
+  // Скільки рядків зверху вважати заголовком (зазвичай 1)
+  headerRows: 1,
+};
+/* ======================================================== */
+
+const $ = (id) => document.getElementById(id);
+let rows = [], header = [], numCols = new Set(), sortCol = -1, sortDir = 1;
+
+document.title = CONFIG.title;
+$("title").textContent = CONFIG.title;
+
+function gvizUrl(gid) {
+  return `https://docs.google.com/spreadsheets/d/${CONFIG.sheetId}/gviz/tq` +
+         `?tqx=out:json&headers=${CONFIG.headerRows}&gid=${encodeURIComponent(gid)}&_=${Date.now()}`;
+}
+
+async function load(sheet) {
+  $("msg").hidden = false; $("tbl").hidden = true;
+  $("msg").textContent = "Завантажую дані з Google Таблиці…";
+  try {
+    const res = await fetch(gvizUrl(sheet.gid));
+    const text = await res.text();
+    const json = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
+    if (json.status === "error") throw new Error(json.errors?.[0]?.detailed_message || "помилка таблиці");
+    const t = json.table;
+    header = t.cols.map((c, i) => (c.label || "").trim() || c.id || `Стовпець ${i + 1}`);
+    numCols = new Set(t.cols.map((c, i) => c.type === "number" ? i : -1).filter(i => i >= 0));
+    rows = (t.rows || []).map(r => (r.c || []).map(cell =>
+      cell == null ? { v: "", s: null } :
+      { v: cell.f ?? (cell.v == null ? "" : String(cell.v)), s: cell.v }));
+    rows = rows.filter(r => r.some(c => c.v !== ""));
+    // прибираємо повністю порожні стовпці
+    const keep = header.map((_, i) => i).filter(i =>
+      (t.cols[i].label || "").trim() !== "" || rows.some(r => r[i] && r[i].v !== ""));
+    header = keep.map(i => header[i]);
+    numCols = new Set(keep.map((i, j) => numCols.has(i) ? j : -1).filter(j => j >= 0));
+    rows = rows.map(r => keep.map(i => r[i] || { v: "", s: null }));
+    sortCol = -1;
+    render();
+    $("meta").textContent = `Оновлено ${new Date().toLocaleString("uk-UA")} · ${rows.length} рядків · дані беруться з Google Таблиці наживо`;
+  } catch (e) {
+    console.error(e);
+    $("msg").textContent = "Не вдалося завантажити таблицю. Перевір, що в Google Таблиці доступ «Усі, хто має посилання → Читач».";
+    $("meta").textContent = "Помилка завантаження";
+  }
+}
+
+function linkify(s) {
+  const esc = s.replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  return esc.replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+}
+
+function render() {
+  const q = $("q").value.trim().toLowerCase();
+  let view = q ? rows.filter(r => r.some(c => c.v.toLowerCase().includes(q))) : rows.slice();
+  if (sortCol >= 0) {
+    view.sort((a, b) => {
+      const x = a[sortCol], y = b[sortCol];
+      if (typeof x.s === "number" && typeof y.s === "number") return (x.s - y.s) * sortDir;
+      return x.v.localeCompare(y.v, "uk", { numeric: true }) * sortDir;
+    });
+  }
+  const thead = $("tbl").tHead, tbody = $("tbl").tBodies[0];
+  thead.innerHTML = "<tr>" + header.map((h, i) =>
+    `<th data-i="${i}">${linkify(h)}<span class="arrow">${i === sortCol ? (sortDir > 0 ? "▲" : "▼") : ""}</span></th>`).join("") + "</tr>";
+  tbody.innerHTML = view.map(r => "<tr>" + r.map((c, i) =>
+    `<td${numCols.has(i) ? ' class="num"' : ""}>${linkify(c.v)}</td>`).join("") + "</tr>").join("");
+  $("msg").hidden = view.length > 0;
+  if (!view.length) $("msg").textContent = q ? "Нічого не знайдено" : "Таблиця порожня";
+  $("tbl").hidden = view.length === 0;
+}
+
+$("tbl").addEventListener("click", e => {
+  const th = e.target.closest("th"); if (!th) return;
+  const i = +th.dataset.i;
+  if (sortCol === i) sortDir = -sortDir; else { sortCol = i; sortDir = 1; }
+  render();
+});
+$("q").addEventListener("input", render);
+
+const tabs = $("tabs");
+if (CONFIG.sheets.length > 1) {
+  CONFIG.sheets.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.textContent = s.name;
+    b.onclick = () => { [...tabs.children].forEach(x => x.setAttribute("aria-pressed", "false"));
+                        b.setAttribute("aria-pressed", "true"); load(s); };
+    b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+    tabs.appendChild(b);
+  });
+}
+load(CONFIG.sheets[0]);
+</script>
+</body>
+</html>
