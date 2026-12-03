@@ -48,11 +48,15 @@
                                background: rgba(0,0,0,.35); }
   }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
-  .tools { display: flex; gap: 8px; margin-bottom: 12px; }
+  .controls { position: sticky; top: var(--top); z-index: 5; background: var(--card);
+               margin: -20px -20px 18px; padding: 16px 20px 14px; border-bottom: 1px solid var(--line);
+               border-radius: 12px 12px 0 0; }
+  .tools { display: flex; gap: 8px; }
+  .controls .filters { margin: 12px 0 0; }
   input[type=search] { flex: 1; min-width: 0; padding: 8px 12px; font: inherit;
                        border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); }
   h2 { margin: 0 0 12px; font-size: 20px; }
-  .filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; margin-bottom: 14px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; }
   .filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
   .filters select, .filters input { font: inherit; font-size: 14px; color: var(--text); background: var(--bg);
                                     border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
@@ -63,6 +67,11 @@
   #reset:hover { border-color: var(--accent); }
   .count { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
   p { margin: 0 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .text { max-width: 72ch; font-size: 16px; line-height: 1.65; }
+  .text p { margin: 0 0 14px; }
+  .text p.item { padding-left: 14px; border-left: 3px solid var(--line); }
+  .text p.note { color: var(--muted); font-size: 15px; }
+  .text h3 { font-size: 16px; margin: 22px 0 10px; }
   .wrap { overflow-x: auto; }
   table { border-collapse: collapse; width: 100%; }
   th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left;
@@ -213,10 +222,7 @@ function colName(s, i) { return s.header[i] || `Стовпець ${i + 1}`; }
 function render() {
   const s = state;
   const hasTable = s.rows.length > 0;
-  let html = `<div id="lead"></div>`;
-  if (hasTable || s.lead.length > 8) {
-    html += `<div class="tools"><input type="search" id="q" placeholder="Пошук…" aria-label="Пошук" value="${esc(query)}"></div>`;
-  }
+  let html = `<div class="controls"><div class="tools"><input type="search" id="q" placeholder="Пошук…" aria-label="Пошук" value="${esc(query)}"></div>`;
   if (hasTable) {
     const { cats, nums } = filterCols(s);
     if (cats.length || nums.length) {
@@ -237,8 +243,9 @@ function render() {
       });
       html += `<button type="button" id="reset">Скинути</button></div>`;
     }
-    html += `<div id="tableArea"></div>`;
   }
+  html += `</div><div id="lead"${hasTable ? "" : ' class="text"'}></div>`;
+  if (hasTable) html += `<div id="tableArea"></div>`;
   $("content").innerHTML = html;
   renderBody();
 
@@ -256,14 +263,30 @@ function render() {
   if (reset) reset.addEventListener("click", () => { filters = { cat: {}, num: {} }; query = ""; render(); });
 }
 
+// Текстові аркуші: кожен рядок клітинки окремим абзацом, перенесені речення склеюємо
+function textHTML(items, withTitle) {
+  const paras = [];
+  items.forEach(t => t.split("\n").map(x => x.trim()).filter(Boolean).forEach(line => {
+    const prev = paras[paras.length - 1];
+    if (prev && /^[a-zа-яіїєґ(]/.test(line) && !/[.!?:»"]$/.test(prev)) paras[paras.length - 1] = prev + " " + line;
+    else paras.push(line);
+  }));
+  return paras.map((t, i) => {
+    if (i === 0 && withTitle && t.length < 90) return `<h2>${linkify(t)}</h2>`;
+    if (/:$/.test(t) && t.length < 80) return `<h3>${linkify(t)}</h3>`;
+    if (/^(\d+[.)]|[◉•\-–—*])\s/.test(t)) return `<p class="item">${linkify(t)}</p>`;
+    if (/^(P\.?S\.?|ОФК)/i.test(t)) return `<p class="note">${linkify(t)}</p>`;
+    return `<p>${linkify(t)}</p>`;
+  }).join("");
+}
+
 function renderBody() {
   const s = state, q = query.trim().toLowerCase();
   const hasTable = s.rows.length > 0;
   const lead = (!hasTable && q) ? s.lead.filter(t => t.toLowerCase().includes(q)) : s.lead;
-  $("lead").innerHTML = lead.map((t, i) => {
-    const isTitle = i === 0 && !q && t.length < 90 && !t.includes("\n");
-    return isTitle ? `<h2>${linkify(t)}</h2>` : `<p>${linkify(t)}</p>`;
-  }).join("") + (!hasTable && !lead.length ? `<div class="msg">${q ? "Нічого не знайдено" : "Аркуш порожній"}</div>` : "");
+  $("lead").innerHTML = (hasTable ? lead.map((t, i) =>
+      i === 0 && !q && t.length < 90 && !t.includes("\n") ? `<h2>${linkify(t)}</h2>` : `<p>${linkify(t)}</p>`).join("")
+    : textHTML(lead, !q)) + (!hasTable && !lead.length ? `<div class="msg">${q ? "Нічого не знайдено" : "Аркуш порожній"}</div>` : "");
   if (!hasTable) return;
 
   let view = s.rows.filter(r => {
