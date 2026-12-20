@@ -339,15 +339,18 @@
     background: linear-gradient(180deg, var(--accent), var(--accent2));
   }
   .rule-card {
-    display: flex; align-items: flex-start; gap: 14px;
-    padding: 15px 18px; margin: 0 0 12px;
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 16px 20px; margin: 0 0 12px;
     background: var(--card-soft); border: 1px solid var(--line);
     border-radius: 14px;
-    transition: border-color .22s var(--ease), transform .22s var(--ease), background .22s var(--ease);
+    transition: border-color .22s var(--ease), background .22s var(--ease);
   }
   .rule-card:hover {
-    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 40%, transparent);
     background: var(--hover);
+  }
+  .rule-card-main {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
   }
   .rule-num {
     flex: none; width: 28px; height: 28px; border-radius: 9px; margin-top: 2px;
@@ -355,14 +358,20 @@
     background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
   }
   .rule-body { flex: 1; min-width: 0; color: var(--text); }
-  .rule-body.prose { font-size: 15.5px; line-height: 1.78; }
+  .rule-body.prose { font-size: 15px; line-height: 1.72; }
+  .rule-meta {
+    font-size: 11px; color: var(--muted); opacity: .72;
+    display: flex; align-items: center; gap: 6px;
+  }
 
-  /* Clean inline callouts (no ugly thick yellow border around huge text) */
+  /* Clean inline callouts (no visual noise) */
   .callout {
-    display: flex; gap: 12px; align-items: flex-start;
-    padding: 14px 18px; margin: 14px 0; border-radius: 14px;
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 14px 18px; margin: 12px 0; border-radius: 14px;
     background: var(--card-soft); border: 1px solid var(--line);
-    border-left: 3px solid var(--accent);
+  }
+  .callout-main {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
   }
   .callout.gold {
     border-left: 3px solid var(--gold);
@@ -377,12 +386,10 @@
     font-size: 14px;
   }
   .price-hl {
-    font-weight: 700;
-    color: var(--accent);
-    background: var(--accent-soft);
-    padding: 1px 6px;
-    border-radius: 6px;
-    white-space: nowrap;
+    display: inline-block; font-weight: 600; font-size: 0.92em; line-height: 1.3;
+    color: var(--accent); background: var(--accent-soft);
+    padding: 1px 7px; margin: 0 2px; border-radius: 6px;
+    white-space: nowrap; vertical-align: baseline;
   }
 
   /* Banned / Wishlist Grids */
@@ -571,7 +578,7 @@ const CONFIG = {
   socials: [
     { id: "twitch", name: "Twitch", url: "https://www.twitch.tv/phillhess" },
     { id: "telegram", name: "Telegram", url: "https://t.me/stanislaoog" },
-    { id: "youtube", name: "YouTube", url: "https://www.youtube.com/@PhillHess/" },
+    { id: "youtube", name: "YouTube", url: "https://www.youtube.com/@PhillHess" },
     { id: "tiktok", name: "TikTok", url: "https://www.tiktok.com/@phillhess" },
     { id: "instagram", name: "Instagram", url: "https://www.instagram.com/stanislao_og/?hl=uk" },
   ],
@@ -590,6 +597,12 @@ const CONFIG = {
     { name: "Саб Гіфтери", gid: "931846700", icon: "🎁" },
     { name: "КОЛЕСО", gid: "1529925251", icon: "🎡" },
   ],
+};
+
+const DATE_LABELS = {
+  "627557544": "Зіграно",         // Ігри пройдені на стрімі
+  "1427312915": "Дата перегляду", // Аніме/Фільми/Серіали
+  "1694292588": "Прочитано",      // Прочитані книги
 };
 
 const SOCIAL_ICONS = {
@@ -862,34 +875,43 @@ function splitLongText(t) {
     .filter(Boolean);
 }
 
+function extractDateTag(str) {
+  const m = str.match(/\s*\[(\d{2}\.\d{2}\.\d{4})\]\s*$/);
+  return m ? { text: str.slice(0, m.index).trim(), date: m[1] } : { text: str, date: "" };
+}
+
 function textHTML(items, leadRows, withTitle) {
-  return items.map((t, i) => {
+  return items.map((rawT, i) => {
+    const t = rawT;
+    const dateBadge = "";
     const st = `style="--i:${Math.min(i, 12)}"`;
     const rIdx = leadRows ? leadRows[i] : null;
     const actions = (isAdmin() && rIdx)
       ? `<span class="row-actions" style="margin-left:auto;flex:none">` +
-        `<button type="button" class="act-btn" data-edit-text="${rIdx}" data-val="${esc(t)}" title="Редагувати">✏️</button>` +
+        `<button type="button" class="act-btn" data-edit-text="${rIdx}" data-val="${esc(rawT)}" title="Редагувати">✏️</button>` +
         `<button type="button" class="act-btn del" data-del-row="${rIdx}" title="Видалити">🗑️</button></span>`
       : "";
     if (i === 0 && withTitle && t.length < 90 && !t.includes("\n")) return `<h2 class="stagger" ${st}>${esc(t)}</h2>`;
     if (/:$/.test(t) && t.length < 80) return `<h3 class="stagger" ${st}>${esc(t)} ${actions}</h3>`;
     const mNum = t.match(/^(\d+)[.)]\s+([\s\S]+)$/);
-    if (mNum) return `<div class="rule-card stagger" ${st}><span class="rule-num">${mNum[1]}</span><div class="rule-body">${linkify(mNum[2])}</div>${actions}</div>`;
-    if (/^[◉•\-–—*]\s+/.test(t)) return `<div class="rule-card stagger" ${st}><span class="rule-num">•</span><div class="rule-body">${linkify(t.replace(/^[◉•\-–—*]\s+/, ""))}</div>${actions}</div>`;
-    if (/^(P\.?S\.?|ОФК)/i.test(t)) return `<div class="callout note stagger" ${st}><div style="flex:1">${linkify(t)}</div>${actions}</div>`;
-    if (/геніалич/i.test(t) && t.length < 240) return `<div class="callout gold stagger" ${st}><div style="flex:1">${linkify(t)}</div>${actions}</div>`;
-    if (/^наприклад[:\s]/i.test(t) && t.length < 240) return `<div class="callout stagger" ${st}><div style="flex:1">${linkify(t)}</div>${actions}</div>`;
+    if (mNum) return `<div class="rule-card stagger" ${st}><div class="rule-card-main"><span class="rule-num">${mNum[1]}</span><div class="rule-body">${linkify(mNum[2])}</div>${actions}</div>${dateBadge}</div>`;
+    if (/^[◉•\-–—*]\s+/.test(t)) return `<div class="rule-card stagger" ${st}><div class="rule-card-main"><span class="rule-num">•</span><div class="rule-body">${linkify(t.replace(/^[◉•\-–—*]\s+/, ""))}</div>${actions}</div>${dateBadge}</div>`;
+    if (/^(P\.?S\.?|ОФК)/i.test(t)) return `<div class="callout note stagger" ${st}><div class="callout-main"><div style="flex:1">${linkify(t)}</div>${actions}</div>${dateBadge}</div>`;
+    if (/геніалич/i.test(t) && t.length < 240) return `<div class="callout gold stagger" ${st}><div class="callout-main"><div style="flex:1">${linkify(t)}</div>${actions}</div>${dateBadge}</div>`;
+    if (/^наприклад[:\s]/i.test(t) && t.length < 240) return `<div class="callout stagger" ${st}><div class="callout-main"><div style="flex:1">${linkify(t)}</div>${actions}</div>${dateBadge}</div>`;
 
     const parts = splitLongText(t);
     if (parts.length > 1) {
       return parts.map((p, pi) =>
         `<div class="rule-card stagger" style="--i:${Math.min(i + pi, 12)}">` +
-        `<div class="rule-body prose">${linkify(p)}</div>` +
+        `<div class="rule-card-main"><div class="rule-body prose">${linkify(p)}</div>` +
         (pi === 0 ? actions : "") +
+        `</div>` +
+        (pi === parts.length - 1 ? dateBadge : "") +
         `</div>`
       ).join("");
     }
-    return `<div class="rule-card stagger" ${st}><div class="rule-body prose">${linkify(t)}</div>${actions}</div>`;
+    return `<div class="rule-card stagger" ${st}><div class="rule-card-main"><div class="rule-body prose">${linkify(t)}</div>${actions}</div>${dateBadge}</div>`;
   }).join("");
 }
 
@@ -1045,6 +1067,10 @@ function render() {
       const btn = $("adminSubmitBtn");
       const values = [...adminForm.querySelectorAll("input")].map(inp => inp.value.trim());
       if (values.every(v => v === "")) { toast("Заповніть хоча б одне поле"); return; }
+      if (DATE_LABELS[current]) {
+        const today = new Date().toLocaleDateString("uk-UA");
+        values.push(today);
+      }
       btn.disabled = true; btn.textContent = "Збереження…";
       try {
         const res = await adminRequest({ action: "append", gid: current, row: values });
@@ -1155,8 +1181,10 @@ function renderBody() {
   let html = view.length !== s.rows.length ? `<div class="count">Показано ${view.length} з ${s.rows.length}</div>` : "";
   html += `<div class="wrap"><table>`;
   if (showHead) {
-    html += "<thead><tr>" + s.header.map((h, i) =>
-      `<th data-i="${i}"${s.numCols.has(i) ? ' class="num"' : ""}>${esc(h)}<span class="arrow">${i === sortCol ? (sortDir > 0 ? "▲" : "▼") : ""}</span></th>`).join("") +
+    html += "<thead><tr>" + s.header.map((h, i) => {
+      const label = (String(h).trim().toLowerCase() === "дата" && DATE_LABELS[current]) ? DATE_LABELS[current] : h;
+      return `<th data-i="${i}"${s.numCols.has(i) ? ' class="num"' : ""}>${esc(label)}<span class="arrow">${i === sortCol ? (sortDir > 0 ? "▲" : "▼") : ""}</span></th>`;
+    }).join("") +
       (isAdmin() ? `<th class="actions-col">Дії</th>` : "") + "</tr></thead>";
   }
   html += "<tbody>" + view.map(({ cells: r, origIdx, sheetRow }) =>
