@@ -87,6 +87,10 @@
   }
   .icon-btn:active { transform: scale(.94); }
   .icon-btn.spin { animation: spin .75s linear infinite; }
+  .icon-btn.admin-on {
+    border-color: var(--accent); background: var(--accent-soft); color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
   @keyframes spin { to { transform: rotate(360deg); } }
 
   /* Sidebar nav */
@@ -200,9 +204,40 @@
   }
   .btn-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); transform: translateY(-1px); }
   .btn-pill:active { transform: scale(.96); }
+  .btn-accent {
+    background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border: 0;
+    box-shadow: 0 4px 14px var(--glow1);
+  }
+  .btn-accent:hover { color: #fff; filter: brightness(1.06); }
+  .btn-accent:disabled { opacity: .6; cursor: not-allowed; transform: none; }
   input:focus, select:focus, button:focus-visible {
     outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
   }
+
+  /* Admin Panel */
+  .admin-panel {
+    margin-top: 14px; padding: 16px; border-radius: 16px;
+    background: var(--card-soft); border: 1px dashed var(--accent);
+    animation: riseIn .3s var(--ease) both;
+  }
+  .admin-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--accent); margin-bottom: 12px;
+  }
+  .admin-form {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px;
+    align-items: end;
+  }
+  .admin-form label {
+    display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 700;
+    color: var(--muted); text-transform: uppercase; letter-spacing: .05em;
+  }
+  .admin-form input {
+    width: 100%; font: inherit; font-size: 14px; color: var(--text);
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px;
+  }
+  .admin-note { font-size: 12px; color: var(--muted); margin-top: 10px; }
 
   h2 {
     margin: 0 0 18px; font-family: var(--font-display); font-size: 22px; font-weight: 700;
@@ -413,6 +448,7 @@
     <h1 id="title">Правила каналу PhillHess</h1>
     <div class="meta" id="meta">Завантаження…</div>
   </div>
+  <button class="icon-btn" id="adminBtn" title="Режим адміністратора" aria-label="Адмін">🔒</button>
   <button class="icon-btn" id="refreshBtn" title="Оновити дані" aria-label="Оновити дані">↻</button>
   <button class="icon-btn" id="themeBtn" title="Змінити тему" aria-label="Змінити тему">🌙</button>
 </header>
@@ -430,6 +466,8 @@
 const CONFIG = {
   title: "Правила каналу PhillHess",
   pubId: "2PACX-1vQkB19hsOI4vLfmIVa_rz0hGmi3SfYX04QzixA0_Lhi9C4OZQ6X-r4PwiYCGI47DW9qL48amBb1Cz2g",
+  // Встав сюди свій URL веб-додатка з Google Apps Script (закінчується на /exec):
+  adminApiUrl: "",
   sheets: [
     { name: "Топ-Донатерів", gid: "194926165", icon: "🏆" },
     { name: "Правила ауків", gid: "562179369", icon: "🔨" },
@@ -450,6 +488,8 @@ const CONFIG = {
 const $ = (id) => document.getElementById(id);
 const cache = {};
 let state = null, sortCol = -1, sortDir = 1, query = "", filters = { cat: {}, num: {} }, current = null;
+let adminPass = (() => { try { return sessionStorage.getItem("adminPass") || ""; } catch (e) { return ""; } })();
+const isAdmin = () => Boolean(adminPass);
 
 document.title = CONFIG.title;
 $("title").textContent = CONFIG.title;
@@ -463,11 +503,48 @@ const savedTheme = (() => { try { return localStorage.getItem("theme"); } catch 
 applyTheme(savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 $("themeBtn").onclick = () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
 
+function syncAdminBtn() {
+  $("adminBtn").textContent = isAdmin() ? "🔓" : "🔒";
+  $("adminBtn").classList.toggle("admin-on", isAdmin());
+}
+syncAdminBtn();
+
 let toastTimer;
 function toast(msg) {
   const el = $("toast"); el.textContent = msg; el.classList.add("show");
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
 }
+
+async function adminRequest(payload) {
+  if (!CONFIG.adminApiUrl) {
+    throw new Error("Не вказано adminApiUrl у CONFIG (index.html)");
+  }
+  const res = await fetch(CONFIG.adminApiUrl, {
+    method: "POST",
+    body: JSON.stringify({ ...payload, password: adminPass }),
+  });
+  return res.json();
+}
+
+$("adminBtn").onclick = () => {
+  if (isAdmin()) {
+    if (confirm("Вийти з режиму адміністратора?")) {
+      adminPass = "";
+      try { sessionStorage.removeItem("adminPass"); } catch (e) {}
+      syncAdminBtn();
+      toast("Вийшли з адмінки");
+      if (state) render();
+    }
+    return;
+  }
+  const pass = prompt("Введіть пароль адміністратора:");
+  if (!pass) return;
+  adminPass = pass;
+  try { sessionStorage.setItem("adminPass", pass); } catch (e) {}
+  syncAdminBtn();
+  toast("Режим адміністратора увімкнено");
+  if (state) render();
+};
 
 function skeletonHTML() {
   return `<div class="skeleton-wrap">` +
@@ -633,6 +710,21 @@ function boardHTML(b, q) {
     (items.length ? "" : `<div class="msg">Нічого не знайдено</div>`);
 }
 
+function adminPanelHTML(s, hasTable) {
+  if (!isAdmin()) return "";
+  const fields = hasTable && s.header.length
+    ? s.header.map((h, i) => `<label>${esc(colName(s, i))}<input type="text" name="c${i}" placeholder="Значення…"></label>`).join("")
+    : `<label style="grid-column:1/-1">Новий рядок / пункт<input type="text" name="c0" placeholder="Введіть текст…"></label>`;
+  const warn = CONFIG.adminApiUrl
+    ? ""
+    : `<div class="admin-note">⚠️ Щоб збереження працювало, вставте URL веб-додатка Apps Script у поле <code>adminApiUrl</code> в коді <code>index.html</code>.</div>`;
+  return `<div class="admin-panel">` +
+    `<div class="admin-head"><span>🛠️ Адмін-панель — додати запис</span></div>` +
+    `<form class="admin-form" id="adminAddForm">${fields}` +
+    `<button type="submit" class="btn-pill btn-accent" id="adminSubmitBtn">➕ Додати в таблицю</button></form>` +
+    warn + `</div>`;
+}
+
 function render() {
   const s = state, hasTable = s.rows.length > 0 && !s.isQueueView;
   let html = `<div class="controls"><div class="tools">` +
@@ -660,6 +752,7 @@ function render() {
       html += `<button type="button" class="btn-pill" id="reset">Скинути</button></div>`;
     }
   }
+  html += adminPanelHTML(s, hasTable);
   html += `</div><div id="lead"${hasTable ? "" : ' class="text"'}></div>`;
   if (hasTable) html += `<div id="tableArea"></div>`;
   $("content").innerHTML = html;
@@ -681,6 +774,31 @@ function render() {
   }));
   const reset = $("reset");
   if (reset) reset.addEventListener("click", () => { filters = { cat: {}, num: {} }; query = ""; render(); });
+
+  const adminForm = $("adminAddForm");
+  if (adminForm) {
+    adminForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = $("adminSubmitBtn");
+      const values = [...adminForm.querySelectorAll("input")].map(inp => inp.value.trim());
+      if (values.every(v => v === "")) { toast("Заповніть хоча б одне поле"); return; }
+      btn.disabled = true;
+      btn.textContent = "Збереження…";
+      try {
+        const res = await adminRequest({ action: "append", gid: current, row: values });
+        if (!res.ok) throw new Error(res.error || "Помилка збереження");
+        toast("Додано в таблицю! Оновлюю…");
+        adminForm.reset();
+        setTimeout(() => show(fromHash(), true), 800);
+      } catch (err) {
+        console.error(err);
+        toast(err.message || "Помилка збереження");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "➕ Додати в таблицю";
+      }
+    });
+  }
 }
 
 function renderBody() {
