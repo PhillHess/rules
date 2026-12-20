@@ -683,7 +683,7 @@ async function adminRequest(payload) {
   return res.json();
 }
 
-$("adminBtn").onclick = () => {
+$("adminBtn").onclick = async () => {
   if (isAdmin()) {
     if (confirm("Вийти з режиму адміністратора?")) {
       adminPass = "";
@@ -696,11 +696,30 @@ $("adminBtn").onclick = () => {
   }
   const pass = prompt("Введіть пароль адміністратора:");
   if (!pass) return;
-  adminPass = pass;
-  try { sessionStorage.setItem("adminPass", pass); } catch (e) {}
-  syncAdminBtn();
-  toast("Режим адміністратора увімкнено");
-  if (state) render();
+
+  $("adminBtn").textContent = "⏳";
+  try {
+    const res = await fetch(CONFIG.adminApiUrl, {
+      method: "POST",
+      body: JSON.stringify({ action: "auth", password: pass }),
+    }).then(r => r.json());
+
+    if (!res.ok) {
+      toast("❌ " + (res.error || "Невірний пароль"));
+      syncAdminBtn();
+      return;
+    }
+
+    adminPass = pass;
+    try { sessionStorage.setItem("adminPass", pass); } catch (e) {}
+    syncAdminBtn();
+    toast("✅ Режим адміністратора увімкнено");
+    if (state) render();
+  } catch (err) {
+    console.error(err);
+    toast("Помилка з'єднання з сервером");
+    syncAdminBtn();
+  }
 };
 
 function skeletonHTML() {
