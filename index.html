@@ -52,7 +52,7 @@
 
   /* Header */
   header {
-    display: flex; align-items: center; gap: 14px; padding: 13px 20px;
+    display: flex; align-items: center; gap: 12px; padding: 12px 20px;
     position: sticky; top: 0; z-index: 20; background: var(--glass);
     -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
     border-bottom: 1px solid var(--line);
@@ -70,15 +70,36 @@
   }
   .header-title { flex: 1; min-width: 0; }
   h1 {
-    margin: 0; font-family: var(--font-display); font-size: 18px; line-height: 1.25;
+    margin: 0; font-family: var(--font-display); font-size: 17px; line-height: 1.25;
     font-weight: 800; letter-spacing: -.025em;
     background: linear-gradient(95deg, var(--accent), var(--accent2));
     -webkit-background-clip: text; background-clip: text; color: transparent;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .meta { color: var(--muted); font-size: 12px; margin-top: 2px; font-weight: 500; }
+
+  /* Social Links in Header */
+  .socials {
+    display: flex; align-items: center; gap: 6px; margin-right: 4px;
+  }
+  .social-btn {
+    width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--card-soft); color: var(--muted);
+    display: grid; place-items: center; text-decoration: none;
+    transition: transform .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease), background .2s var(--ease), box-shadow .2s var(--ease);
+  }
+  .social-btn svg { width: 17px; height: 17px; fill: currentColor; }
+  .social-btn:hover { transform: translateY(-2px); color: #fff; border-color: transparent; }
+  .social-btn.twitch:hover { background: #9146ff; box-shadow: 0 6px 16px rgba(145,70,255,.35); }
+  .social-btn.telegram:hover { background: #26a5e4; box-shadow: 0 6px 16px rgba(38,165,228,.35); }
+  .social-btn.youtube:hover { background: #ff0000; box-shadow: 0 6px 16px rgba(255,0,0,.35); }
+  .social-btn.tiktok:hover { background: #000000; box-shadow: 0 6px 16px rgba(238,29,82,.3); }
+  [data-theme="dark"] .social-btn.tiktok:hover { background: #25f4ee; color: #000; }
+  .social-btn.instagram:hover { background: linear-gradient(135deg, #f58529, #dd2a7b, #8134af); box-shadow: 0 6px 16px rgba(221,42,123,.35); }
+
+  .header-actions { display: flex; align-items: center; gap: 8px; flex: none; }
   .icon-btn {
-    flex: none; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line);
+    flex: none; width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--line);
     background: var(--card-soft); color: var(--text); font-size: 16px; cursor: pointer;
     display: grid; place-items: center;
     transition: border-color .2s var(--ease), transform .25s var(--ease), color .2s var(--ease), background .2s var(--ease), box-shadow .2s var(--ease);
@@ -136,7 +157,8 @@
 
   @media (max-width: 820px) {
     main, footer { margin-left: 0; }
-    h1 { font-size: 15px; }
+    h1 { font-size: 14px; }
+    .socials { display: none; }
     nav { background: var(--card); box-shadow: 0 0 40px rgba(0,0,0,.35); }
     body:not(.closed) .shade {
       display: block; position: fixed; inset: var(--top) 0 0 0; z-index: 14;
@@ -212,9 +234,7 @@
   }
   .btn-accent:hover { color: #fff; filter: brightness(1.06); }
   .btn-accent:disabled { opacity: .6; cursor: not-allowed; transform: none; }
-  .btn-danger {
-    background: var(--danger-soft); color: var(--danger); border-color: transparent;
-  }
+  .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
   .btn-danger:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
   input:focus, select:focus, textarea:focus, button:focus-visible {
     outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
@@ -248,8 +268,8 @@
   /* Row Action Buttons */
   .row-actions { display: flex; gap: 6px; justify-content: center; white-space: nowrap; }
   .act-btn {
-    width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line);
-    background: var(--card-soft); color: var(--text); cursor: pointer; font-size: 13px;
+    width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--card-soft); color: var(--text); cursor: pointer; font-size: 12px;
     display: inline-grid; place-items: center;
     transition: background .18s, border-color .18s, color .18s, transform .18s;
   }
@@ -286,8 +306,8 @@
   .modal-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 
   h2 {
-    margin: 0 0 18px; font-family: var(--font-display); font-size: 22px; font-weight: 700;
-    letter-spacing: -.025em; line-height: 1.3;
+    margin: 0 0 18px; font-family: var(--font-display); font-size: 21px; font-weight: 700;
+    letter-spacing: -.02em; line-height: 1.3;
   }
   .filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; }
   .filters label {
@@ -307,76 +327,90 @@
     font-weight: 700; margin: 0 0 14px; padding: 4px 13px; border-radius: 999px;
   }
 
-  /* Rules / Text Cards */
-  .text { max-width: 82ch; font-size: 15.5px; line-height: 1.68; }
-  .text p { margin: 0 0 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* Rules / Improved Text Cards */
+  .text { max-width: 82ch; font-size: 15.5px; line-height: 1.75; }
+  .text p { margin: 0 0 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
   .text h3 {
-    font-family: var(--font-display); font-size: 16px; margin: 26px 0 14px;
+    font-family: var(--font-display); font-size: 15.5px; margin: 26px 0 14px;
     display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.015em;
   }
   .text h3::before {
-    content: ""; width: 6px; height: 20px; border-radius: 4px; flex: none;
+    content: ""; width: 5px; height: 18px; border-radius: 4px; flex: none;
     background: linear-gradient(180deg, var(--accent), var(--accent2));
   }
   .rule-card {
     display: flex; align-items: flex-start; gap: 14px;
-    padding: 15px 17px; margin: 0 0 11px;
+    padding: 15px 18px; margin: 0 0 12px;
     background: var(--card-soft); border: 1px solid var(--line);
-    border-radius: 15px;
-    transition: border-color .22s var(--ease), transform .25s var(--ease), background .22s var(--ease), box-shadow .25s var(--ease);
+    border-radius: 14px;
+    transition: border-color .22s var(--ease), transform .22s var(--ease), background .22s var(--ease);
   }
   .rule-card:hover {
-    border-color: var(--accent); transform: translateX(4px); background: var(--hover);
-    box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 12%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    background: var(--hover);
   }
   .rule-num {
-    flex: none; width: 30px; height: 30px; border-radius: 10px;
-    display: grid; place-items: center; font-family: var(--font-display); font-size: 12px; font-weight: 700;
+    flex: none; width: 28px; height: 28px; border-radius: 9px; margin-top: 2px;
+    display: grid; place-items: center; font-family: var(--font-display); font-size: 11.5px; font-weight: 700;
     background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
-    box-shadow: 0 4px 12px var(--glow1);
   }
-  .rule-body { flex: 1; min-width: 0; }
+  .rule-body { flex: 1; min-width: 0; color: var(--text); }
+  .rule-body.prose { font-size: 15.5px; line-height: 1.78; }
 
+  /* Clean inline callouts (no ugly thick yellow border around huge text) */
   .callout {
-    padding: 15px 18px; margin: 14px 0; border-radius: 15px;
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 14px 18px; margin: 14px 0; border-radius: 14px;
     background: var(--card-soft); border: 1px solid var(--line);
-    border-left: 4px solid var(--accent);
-    transition: transform .22s var(--ease), border-color .22s var(--ease);
+    border-left: 3px solid var(--accent);
   }
-  .callout:hover { transform: translateX(3px); }
   .callout.gold {
-    border-color: color-mix(in srgb, var(--gold) 45%, transparent);
-    border-left: 4px solid var(--gold);
-    background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 10%, var(--card-soft)), var(--card-soft));
+    border-left: 3px solid var(--gold);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 8%, var(--card-soft)), var(--card-soft));
   }
   .callout.note {
-    border-style: dashed; border-left-style: solid; border-left-color: var(--muted);
-    color: var(--muted); font-style: italic;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--muted);
+    background: transparent;
+    color: var(--muted);
+    font-style: italic;
+    font-size: 14px;
   }
-  .price-badge {
-    display: inline-block; padding: 2px 9px; margin: 0 2px; border-radius: 8px;
-    background: var(--accent-soft); color: var(--accent); font-weight: 700;
-    font-variant-numeric: tabular-nums;
+  .price-hl {
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 1px 6px;
+    border-radius: 6px;
+    white-space: nowrap;
   }
 
-  /* Wishlist */
+  /* Banned / Wishlist Grids */
+  .chips-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px;
+    margin-top: 10px;
+  }
+  .wish-chip {
+    padding: 11px 14px; border-radius: 12px; background: var(--card-soft);
+    border: 1px solid var(--line); font-weight: 600; font-size: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    transition: border-color .2s var(--ease), transform .2s var(--ease), color .2s var(--ease);
+  }
+  .wish-chip:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+  .ban-chip {
+    padding: 11px 14px; border-radius: 12px; background: var(--card-soft);
+    border: 1px solid var(--line); font-weight: 600; font-size: 14px;
+    display: flex; align-items: center; gap: 9px;
+    transition: border-color .2s var(--ease), transform .2s var(--ease), background .2s var(--ease);
+  }
+  .ban-chip::before { content: "🚫"; font-size: 14px; flex: none; opacity: .85; }
+  .ban-chip:hover { border-color: var(--danger); background: var(--danger-soft); transform: translateY(-2px); }
+
+  /* Wishlist title */
   .wishlist-block { margin: 8px 0 22px; }
   .wishlist-title {
     font-family: var(--font-display); font-size: 17px; font-weight: 700; margin: 0 0 14px;
     display: flex; align-items: center; gap: 10px; color: var(--accent);
-  }
-  .wishlist-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 11px;
-  }
-  .wish-chip {
-    padding: 12px 15px; border-radius: 13px; background: var(--card-soft);
-    border: 1px solid var(--line); font-weight: 600; font-size: 14px;
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    transition: border-color .22s var(--ease), transform .25s var(--ease), box-shadow .25s var(--ease), color .2s var(--ease);
-  }
-  .wish-chip:hover {
-    border-color: var(--accent); color: var(--accent);
-    transform: translateY(-3px); box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 14%, transparent);
   }
 
   /* Tables */
@@ -397,20 +431,14 @@
     color: var(--muted); transition: color .18s var(--ease), background-color .18s var(--ease);
   }
   th:hover { color: var(--accent); }
-  th .arrow { color: var(--accent); font-size: 11px; margin-left: 5px; display: inline-block; transition: transform .2s var(--ease); }
+  th .arrow { color: var(--accent); font-size: 11px; margin-left: 5px; display: inline-block; }
   th.num, td.num { text-align: center !important; width: 120px; font-variant-numeric: tabular-nums; }
   td.num { font-family: var(--font-display); font-size: 13.5px; font-weight: 700; color: var(--accent); }
-  th.actions-col, td.actions-col { width: 92px; text-align: center !important; cursor: default; }
-  tbody tr { transition: background-color .16s var(--ease); }
+  th.actions-col, td.actions-col { width: 88px; text-align: center !important; cursor: default; }
   tbody tr:nth-child(even) { background: var(--stripe); }
   tbody tr:hover { background: var(--hover); }
 
-  a {
-    color: var(--accent);
-    text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
-    text-underline-offset: 3px;
-    transition: text-decoration-color .18s var(--ease);
-  }
+  a { color: var(--accent); text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-underline-offset: 3px; }
   a:hover { text-decoration-color: currentColor; }
 
   /* Donor Leaderboard */
@@ -420,28 +448,29 @@
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
   .podium { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 15px; margin-bottom: 18px; }
-  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(198px, 1fr)); gap: 11px; }
+  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 11px; }
   .donor {
     position: relative; display: grid; grid-template-columns: auto 1fr;
     grid-template-areas: "avatar who" "bar bar"; align-items: center; gap: 4px 12px;
     padding: 13px 15px; overflow: hidden; background: var(--card-soft);
     border: 1px solid var(--line); border-radius: 15px;
-    transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .22s var(--ease);
+    transition: transform .22s var(--ease), box-shadow .22s var(--ease), border-color .22s var(--ease);
   }
   .donor:hover {
-    transform: translateY(-4px); box-shadow: 0 12px 28px color-mix(in srgb, var(--accent) 16%, transparent);
+    transform: translateY(-3px); box-shadow: 0 12px 28px color-mix(in srgb, var(--accent) 16%, transparent);
     border-color: var(--accent);
   }
   .donor .rank {
     position: absolute; top: 9px; right: 11px; font-size: 12px; font-weight: 700;
     color: var(--muted); font-variant-numeric: tabular-nums;
   }
+  .donor .donor-actions {
+    position: absolute; bottom: 16px; right: 10px; display: flex; gap: 4px; z-index: 2;
+  }
   .donor .avatar {
     grid-area: avatar; width: 44px; height: 44px; display: grid; place-items: center; flex: none;
     border-radius: 50%; font-size: 22px; line-height: 1; background: var(--accent-soft);
-    transition: transform .25s var(--ease);
   }
-  .donor:hover .avatar { transform: scale(1.08); }
   .donor .avatar.letter {
     background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
     font-family: var(--font-display); font-size: 16px; font-weight: 700;
@@ -496,9 +525,12 @@
     <h1 id="title">Правила каналу PhillHess</h1>
     <div class="meta" id="meta">Завантаження…</div>
   </div>
-  <button class="icon-btn" id="adminBtn" title="Режим адміністратора" aria-label="Адмін">🔒</button>
-  <button class="icon-btn" id="refreshBtn" title="Оновити дані" aria-label="Оновити дані">↻</button>
-  <button class="icon-btn" id="themeBtn" title="Змінити тему" aria-label="Змінити тему">🌙</button>
+  <div class="socials" id="socials"></div>
+  <div class="header-actions">
+    <button class="icon-btn" id="adminBtn" title="Режим адміністратора" aria-label="Адмін">🔒</button>
+    <button class="icon-btn" id="refreshBtn" title="Оновити дані" aria-label="Оновити дані">↻</button>
+    <button class="icon-btn" id="themeBtn" title="Змінити тему" aria-label="Змінити тему">🌙</button>
+  </div>
 </header>
 
 <nav id="tabs" aria-label="Аркуші">
@@ -534,12 +566,20 @@ const CONFIG = {
   title: "Правила каналу PhillHess",
   pubId: "2PACX-1vQkB19hsOI4vLfmIVa_rz0hGmi3SfYX04QzixA0_Lhi9C4OZQ6X-r4PwiYCGI47DW9qL48amBb1Cz2g",
   // Встав сюди свій URL веб-додатка з Google Apps Script (закінчується на /exec):
-  adminApiUrl: "",
+  adminApiUrl: "https://script.google.com/macros/s/AKfycbzslvd_NHgrAs0abEIryBtquTuKUiJ82V-B3hKPUKcQYmPPwKaKw31Cy9orvObkdNSrww/exec",
+  // Встав сюди свої реальні посилання на соцмережі:
+  socials: [
+    { id: "twitch", name: "Twitch", url: "https://www.twitch.tv/phillhess" },
+    { id: "telegram", name: "Telegram", url: "https://t.me/stanislaoog" },
+    { id: "youtube", name: "YouTube", url: "https://www.youtube.com/@PhillHess/" },
+    { id: "tiktok", name: "TikTok", url: "https://www.tiktok.com/@phillhess" },
+    { id: "instagram", name: "Instagram", url: "https://www.instagram.com/stanislao_og/?hl=uk" },
+  ],
   sheets: [
     { name: "Топ-Донатерів", gid: "194926165", icon: "🏆" },
     { name: "Правила ауків", gid: "562179369", icon: "🔨" },
     { name: "Правила викупів", gid: "1001749014", icon: "💰" },
-    { name: "Заборонки", gid: "1733411919", icon: "🚫" },
+    { name: "Заборонки", gid: "1733411919", icon: "🚫", isBanned: true },
     { name: "СабДей", gid: "1734902075", icon: "🎉" },
     { name: "Черги", gid: "320091884", icon: "📋", isQueue: true },
     { name: "Ігри пройдені на стрімі", gid: "627557544", icon: "🎮" },
@@ -552,6 +592,14 @@ const CONFIG = {
   ],
 };
 
+const SOCIAL_ICONS = {
+  twitch: `<svg viewBox="0 0 24 24"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>`,
+  telegram: `<svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>`,
+  youtube: `<svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`,
+  tiktok: `<svg viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>`,
+  instagram: `<svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>`,
+};
+
 const $ = (id) => document.getElementById(id);
 const cache = {};
 let state = null, sortCol = -1, sortDir = 1, query = "", filters = { cat: {}, num: {} }, current = null;
@@ -560,6 +608,10 @@ const isAdmin = () => Boolean(adminPass);
 
 document.title = CONFIG.title;
 $("title").textContent = CONFIG.title;
+$("socials").innerHTML = CONFIG.socials
+  .filter(s => s.url)
+  .map(s => `<a href="${s.url}" target="_blank" rel="noopener" class="social-btn ${s.id}" title="${s.name}" aria-label="${s.name}">${SOCIAL_ICONS[s.id] || ""}</a>`)
+  .join("");
 
 function applyTheme(t) {
   document.documentElement.setAttribute("data-theme", t);
@@ -583,9 +635,7 @@ function toast(msg) {
 }
 
 async function adminRequest(payload) {
-  if (!CONFIG.adminApiUrl) {
-    throw new Error("Не вказано adminApiUrl у CONFIG (index.html)");
-  }
+  if (!CONFIG.adminApiUrl) throw new Error("Не вказано adminApiUrl у CONFIG (index.html)");
   const res = await fetch(CONFIG.adminApiUrl, {
     method: "POST",
     body: JSON.stringify({ ...payload, password: adminPass }),
@@ -646,7 +696,6 @@ const toNum = (s) => {
   return /^-?\d+(\.\d+)?$/.test(t) ? parseFloat(t) : null;
 };
 
-// Зберігаємо реальний 1-based номер рядка з Google Таблиці
 function shape(raw) {
   let indexed = raw
     .map((r, idx) => ({ cells: r.map(c => c.replace(/\s+$/g, "").replace(/^\s+/g, "")), sheetRow: idx + 1 }))
@@ -679,12 +728,14 @@ function shape(raw) {
     return {
       lead: indexed.map(it => it.cells.join("")),
       leadRows: indexed.map(it => it.sheetRow),
+      rawCells: indexed.map(it => it.cells.filter(Boolean)),
       header: [], rows: [], rowIndices: [], numCols: new Set()
     };
   }
   const first = indexed.findIndex(it => filled(it.cells) >= 2);
   const lead = indexed.slice(0, first).map(it => it.cells.filter(Boolean).join(" "));
   const leadRows = indexed.slice(0, first).map(it => it.sheetRow);
+  const rawCells = indexed.map(it => it.cells.filter(Boolean));
   let body = indexed.slice(first), header = [];
   if (body.length > 1 && body[0].cells.every(c => c === "" || toNum(c) === null)) {
     header = body[0].cells; body = body.slice(1);
@@ -697,7 +748,7 @@ function shape(raw) {
     const vals = rows.map(r => r[i]).filter(Boolean);
     return vals.length && vals.filter(v => toNum(v) !== null).length / vals.length > 0.7;
   }));
-  return { lead, leadRows, header, rows, rowIndices, numCols };
+  return { lead, leadRows, rawCells, header, rows, rowIndices, numCols };
 }
 
 function esc(s) {
@@ -706,7 +757,7 @@ function esc(s) {
 function linkify(s) {
   return esc(s)
     .replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`)
-    .replace(/(\b\d[\d\s]*\s*грн\.?)/gi, `<span class="price-badge">$1</span>`);
+    .replace(/(\b\d[\d\s]*\s*грн\.?)/gi, `<span class="price-hl">$1</span>`);
 }
 
 function filterCols(s) {
@@ -732,7 +783,7 @@ function openEditModal(sheetRow, values, labels) {
     const isLong = String(val).length > 55 || String(val).includes("\n");
     return `<label>${esc(label)}` +
       (isLong
-        ? `<textarea name="f${i}" rows="3">${esc(val)}</textarea>`
+        ? `<textarea name="f${i}" rows="4">${esc(val)}</textarea>`
         : `<input type="text" name="f${i}" value="${esc(val)}">`) +
       `</label>`;
   }).join("");
@@ -798,6 +849,19 @@ async function quickDeleteRow(sheetRow) {
   }
 }
 
+function splitLongText(t) {
+  // Якщо абзац дуже довгий, розбиваємо по ключових логічних реченнях для кращої читабельності
+  if (t.length < 320 || t.includes("\n")) return [t];
+  return t
+    .replace(/\s+(Окремо можна викупати)/g, "\n\n$1")
+    .replace(/\s+(Якщо хочете замовити)/g, "\n\n$1")
+    .replace(/\s+(Якщо існує черга)/g, "\n\n$1")
+    .replace(/\s+(Для навіжених існує)/g, "\n\n$1")
+    .split(/\n{2,}/)
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+
 function textHTML(items, leadRows, withTitle) {
   return items.map((t, i) => {
     const st = `style="--i:${Math.min(i, 12)}"`;
@@ -812,11 +876,38 @@ function textHTML(items, leadRows, withTitle) {
     const mNum = t.match(/^(\d+)[.)]\s+([\s\S]+)$/);
     if (mNum) return `<div class="rule-card stagger" ${st}><span class="rule-num">${mNum[1]}</span><div class="rule-body">${linkify(mNum[2])}</div>${actions}</div>`;
     if (/^[◉•\-–—*]\s+/.test(t)) return `<div class="rule-card stagger" ${st}><span class="rule-num">•</span><div class="rule-body">${linkify(t.replace(/^[◉•\-–—*]\s+/, ""))}</div>${actions}</div>`;
-    if (/геніалич/i.test(t)) return `<div class="callout gold stagger" style="display:flex;gap:10px;align-items:flex-start;--i:${Math.min(i, 12)}"><div style="flex:1">${linkify(t)}</div>${actions}</div>`;
-    if (/^наприклад[:\s]/i.test(t)) return `<div class="callout stagger" style="display:flex;gap:10px;align-items:flex-start;--i:${Math.min(i, 12)}"><div style="flex:1">${linkify(t)}</div>${actions}</div>`;
-    if (/^(P\.?S\.?|ОФК)/i.test(t)) return `<div class="callout note stagger" style="display:flex;gap:10px;align-items:flex-start;--i:${Math.min(i, 12)}"><div style="flex:1">${linkify(t)}</div>${actions}</div>`;
-    return `<div class="rule-card stagger" ${st} style="background:transparent;border-color:transparent;padding:6px 0"><div class="rule-body">${linkify(t)}</div>${actions}</div>`;
+    if (/^(P\.?S\.?|ОФК)/i.test(t)) return `<div class="callout note stagger" ${st}><div style="flex:1">${linkify(t)}</div>${actions}</div>`;
+    if (/геніалич/i.test(t) && t.length < 240) return `<div class="callout gold stagger" ${st}><div style="flex:1">${linkify(t)}</div>${actions}</div>`;
+    if (/^наприклад[:\s]/i.test(t) && t.length < 240) return `<div class="callout stagger" ${st}><div style="flex:1">${linkify(t)}</div>${actions}</div>`;
+
+    const parts = splitLongText(t);
+    if (parts.length > 1) {
+      return parts.map((p, pi) =>
+        `<div class="rule-card stagger" style="--i:${Math.min(i + pi, 12)}">` +
+        `<div class="rule-body prose">${linkify(p)}</div>` +
+        (pi === 0 ? actions : "") +
+        `</div>`
+      ).join("");
+    }
+    return `<div class="rule-card stagger" ${st}><div class="rule-body prose">${linkify(t)}</div>${actions}</div>`;
   }).join("");
+}
+
+function renderBanned(s, q) {
+  const flat = s.rows.flatMap(r => r).concat(s.lead.slice(1)).map(x => x.trim()).filter(Boolean);
+  const title = s.lead[0] || "Заборонки";
+  let items = [];
+  if (flat.length === 1 && flat[0].length > 80) {
+    // Розбиваємо по комі або переносимо, якщо всі в одному рядку
+    items = flat[0].split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
+  } else {
+    items = flat;
+  }
+  const filtered = items.filter(x => !q || x.toLowerCase().includes(q));
+  return `<h2 class="stagger" style="--i:0">${esc(title)}</h2>` +
+    (filtered.length
+      ? `<div class="chips-grid">${filtered.map((it, i) => `<div class="ban-chip stagger" style="--i:${Math.min(i + 1, 14)}"><span>${esc(it)}</span></div>`).join("")}</div>`
+      : `<div class="msg">Нічого не знайдено</div>`);
 }
 
 function renderQueue(s, q) {
@@ -827,25 +918,29 @@ function renderQueue(s, q) {
   return `<div class="wishlist-block">` +
     `<div class="wishlist-title stagger" style="--i:0">📌 ВішЛіст</div>` +
     (items.length
-      ? `<div class="wishlist-grid">${items.map((it, i) => `<div class="wish-chip stagger" style="--i:${Math.min(i + 1, 14)}"><span>${esc(it)}</span></div>`).join("")}</div>`
+      ? `<div class="chips-grid">${items.map((it, i) => `<div class="wish-chip stagger" style="--i:${Math.min(i + 1, 14)}"><span>${esc(it)}</span></div>`).join("")}</div>`
       : `<div class="msg">Нічого не знайдено</div>`) +
     `</div>`;
 }
 
 const BOARD_LINE = /^(.+?)\s*(?:[-–—]\s*|\s)(\d[\d\s]*\d|\d)\s*([^\p{L}\p{N}]*)$/u;
-function boardOf(lead) {
-  const lines = lead.flatMap(t => t.split("\n")).map(x => x.trim()).filter(Boolean);
-  const start = lines.findIndex(l => BOARD_LINE.test(l));
+function boardOf(lead, leadRows) {
+  const lines = [];
+  lead.forEach((t, i) => {
+    const sr = leadRows ? leadRows[i] : null;
+    t.split("\n").map(x => x.trim()).filter(Boolean).forEach(line => lines.push({ text: line, sheetRow: sr }));
+  });
+  const start = lines.findIndex(l => BOARD_LINE.test(l.text));
   if (start < 0) return null;
   const list = lines.slice(start);
-  const hits = list.filter(l => BOARD_LINE.test(l)).length;
+  const hits = list.filter(l => BOARD_LINE.test(l.text)).length;
   if (hits < 5 || hits < list.length * 0.8) return null;
-  const items = list.map((raw, i) => {
-    const m = raw.match(BOARD_LINE);
-    return m ? { rank: i + 1, name: m[1].trim(), amount: toNum(m[2]), icon: m[3].trim(), raw }
-             : { rank: i + 1, name: raw, amount: null, icon: "", raw };
+  const items = list.map((obj, i) => {
+    const m = obj.text.match(BOARD_LINE);
+    return m ? { rank: i + 1, name: m[1].trim(), amount: toNum(m[2]), icon: m[3].trim(), raw: obj.text, sheetRow: obj.sheetRow }
+             : { rank: i + 1, name: obj.text, amount: null, icon: "", raw: obj.text, sheetRow: obj.sheetRow };
   });
-  return { intro: lines.slice(0, start), items, max: Math.max(0, ...items.map(x => x.amount || 0)) };
+  return { intro: lines.slice(0, start).map(l => l.text), items, max: Math.max(0, ...items.map(x => x.amount || 0)) };
 }
 
 function boardHTML(b, q) {
@@ -854,8 +949,15 @@ function boardHTML(b, q) {
   const card = (x, idx) => {
     const has = x.amount !== null && !isNaN(x.amount);
     const icon = x.icon || ([...x.name][0] || "?").toUpperCase();
+    const act = (isAdmin() && x.sheetRow)
+      ? `<div class="donor-actions">` +
+        `<button type="button" class="act-btn" data-edit-text="${x.sheetRow}" data-val="${esc(x.raw)}" title="Редагувати">✏️</button>` +
+        `<button type="button" class="act-btn del" data-del-row="${x.sheetRow}" title="Видалити">🗑️</button>` +
+        `</div>`
+      : "";
     return `<div class="donor stagger${x.rank <= 3 ? " top top" + x.rank : ""}" style="--i:${Math.min(idx, 14)}" title="${esc(x.raw || x.name)}">` +
       `<span class="rank">${x.rank <= 3 ? medals[x.rank - 1] : "#" + x.rank}</span>` +
+      act +
       `<span class="avatar${x.icon ? "" : " letter"}">${esc(icon)}</span>` +
       `<span class="who"><span class="name">${esc(x.name)}</span>` +
       (has ? `<span class="amount">${x.amount.toLocaleString("uk-UA")}</span>` : "") + `</span>` +
@@ -887,7 +989,7 @@ function adminPanelHTML(s, hasTable) {
 }
 
 function render() {
-  const s = state, hasTable = s.rows.length > 0 && !s.isQueueView;
+  const s = state, hasTable = s.rows.length > 0 && !s.isQueueView && !s.isBannedView;
   let html = `<div class="controls"><div class="tools">` +
     `<input type="search" id="q" placeholder="Пошук у розділі…" aria-label="Пошук" value="${esc(query)}">` +
     `<button type="button" class="btn-pill" id="copyLinkBtn">🔗 Посилання</button>` +
@@ -974,7 +1076,7 @@ function bindRowActions(container) {
     btn.addEventListener("click", () => {
       const sheetRow = +btn.dataset.editText;
       const val = btn.dataset.val;
-      openEditModal(sheetRow, [val], ["Текст пункту"]);
+      openEditModal(sheetRow, [val], ["Текст запису"]);
     });
   });
   container.querySelectorAll("[data-del-row]").forEach(btn => {
@@ -985,6 +1087,13 @@ function bindRowActions(container) {
 function renderBody() {
   const s = state, q = query.trim().toLowerCase();
   const sheetMeta = CONFIG.sheets.find(x => x.gid === current);
+
+  if (sheetMeta?.isBanned) {
+    $("lead").className = "";
+    $("lead").innerHTML = renderBanned(s, q);
+    if ($("tableArea")) $("tableArea").innerHTML = "";
+    return;
+  }
 
   if (sheetMeta?.isQueue) {
     const qHtml = renderQueue(s, q);
@@ -998,10 +1107,11 @@ function renderBody() {
 
   const hasTable = s.rows.length > 0;
   if (!hasTable) {
-    if (s.board === undefined) s.board = boardOf(s.lead);
+    if (s.board === undefined) s.board = boardOf(s.lead, s.leadRows);
     if (s.board) {
       $("lead").className = "board-page";
       $("lead").innerHTML = boardHTML(s.board, q);
+      if (isAdmin()) bindRowActions($("lead"));
       return;
     }
   }
@@ -1082,6 +1192,7 @@ async function show(sheet, force = false) {
       if (!res.ok) throw new Error("HTTP " + res.status);
       cache[sheet.gid] = shape(parseCSV(await res.text()));
       if (sheet.isQueue) cache[sheet.gid].isQueueView = true;
+      if (sheet.isBanned) cache[sheet.gid].isBannedView = true;
     }
     if (current !== sheet.gid) return;
     state = cache[sheet.gid];
