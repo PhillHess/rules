@@ -523,6 +523,29 @@
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
   .msg { padding: 36px; color: var(--muted); text-align: center; }
   footer { padding: 0 16px 36px; text-align: center; color: var(--muted); font-size: 13px; }
+  .order-banner {
+    display: flex; justify-content: center; padding: 20px 20px 0;
+    margin-left: var(--side); transition: margin-left .32s var(--ease);
+  }
+  body.closed .order-banner { margin-left: 0; }
+  @media (max-width: 820px) { .order-banner { margin-left: 0; } }
+
+  .order-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 15px 38px; border-radius: 999px;
+    font-family: var(--font-display); font-size: 16px; font-weight: 700;
+    text-decoration: none; color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    box-shadow: 0 8px 28px var(--glow1);
+    transition: transform .22s var(--ease), box-shadow .22s var(--ease), filter .22s var(--ease);
+  }
+  .order-btn:hover {
+    transform: translateY(-3px) scale(1.02);
+    filter: brightness(1.08);
+    box-shadow: 0 12px 34px color-mix(in srgb, var(--accent) 45%, transparent);
+    text-decoration: none;
+  }
+  .order-btn:active { transform: scale(.97); }
 </style>
 </head>
 <body>
@@ -544,7 +567,11 @@
   <div class="label">Розділи</div>
 </nav>
 <div class="shade" id="shade"></div>
-
+<div class="order-banner">
+  <a href="https://donatello.to/PhillHess" target="_blank" rel="noopener" class="order-btn">
+    ✨ Замовити контент
+  </a>
+</div>
 <main><div class="card" id="content"></div></main>
 <footer>Дані беруться з Google Таблиці наживо: зміни в таблиці з'являються тут за кілька хвилин.</footer>
 <div class="toast" id="toast">Скопійовано!</div>
