@@ -6,201 +6,254 @@
 <title>Правила каналу PhillHess</title>
 <style>
   :root {
-    --bg: #f4f2fa; --card: #ffffff; --text: #1c1a22; --muted: #6c6878;
-    --line: #e7e3f0; --head: #f4f0fc; --accent: #7c3aed; --accent2: #db2777; --accent-text: #ffffff;
-    --hover: #f6f2fe; --stripe: #faf8fe; --glass: rgba(255,255,255,.78);
-    --glow1: rgba(124,58,237,.16); --glow2: rgba(219,39,119,.12);
-    --shadow: 0 1px 2px rgba(40,20,80,.05), 0 8px 30px rgba(40,20,80,.08);
+    --bg: #f3f1fb; --card: #ffffff; --card-soft: #f8f6fd; --text: #181523; --muted: #656078;
+    --line: rgba(40,20,80,.09); --head: #f2eefb; --accent: #7c3aed; --accent2: #ec4899;
+    --accent-soft: rgba(124,58,237,.11); --accent-text: #ffffff;
+    --hover: rgba(124,58,237,.06); --stripe: rgba(124,58,237,.025);
+    --glass: rgba(255,255,255,.78);
+    --glow1: rgba(124,58,237,.18); --glow2: rgba(236,72,153,.13);
+    --shadow: 0 2px 6px rgba(35,15,75,.05), 0 12px 32px rgba(35,15,75,.08);
     --gold: #d4a106; --silver: #8e97a6; --bronze: #c0712f;
-    --side: 260px; --top: 70px;
+    --side: 264px; --top: 70px;
   }
   [data-theme="dark"] {
-    --bg: #0f0d15; --card: #1a1722; --text: #ece9f3; --muted: #a39fb0;
-    --line: #2c2838; --head: #221e2d; --accent: #a78bfa; --accent2: #f472b6; --accent-text: #15121c;
-    --hover: #251f33; --stripe: #1e1a27; --glass: rgba(18,16,25,.78);
-    --glow1: rgba(167,139,250,.14); --glow2: rgba(244,114,182,.09);
-    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 34px rgba(0,0,0,.35);
-    --gold: #f5c542; --silver: #c3cad6; --bronze: #e0904f;
+    --bg: #0b0912; --card: #151220; --card-soft: #1b1729; --text: #f1eef8; --muted: #9e98b2;
+    --line: rgba(255,255,255,.08); --head: #1e1930; --accent: #a78bfa; --accent2: #f472b6;
+    --accent-soft: rgba(167,139,250,.14); --accent-text: #120f1c;
+    --hover: rgba(167,139,250,.09); --stripe: rgba(255,255,255,.02);
+    --glass: rgba(14,11,22,.82);
+    --glow1: rgba(139,92,246,.22); --glow2: rgba(236,72,153,.14);
+    --shadow: 0 4px 12px rgba(0,0,0,.35), 0 16px 40px rgba(0,0,0,.45);
+    --gold: #facc15; --silver: #cbd5e1; --bronze: #fb923c;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; color: var(--text); min-height: 100vh;
-    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: radial-gradient(900px 500px at 85% -10%, var(--glow1), transparent 70%),
-                radial-gradient(700px 450px at 10% 110%, var(--glow2), transparent 70%), var(--bg);
+    font: 15px/1.55 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(950px 520px at 88% -12%, var(--glow1), transparent 65%),
+      radial-gradient(750px 460px at 5% 108%, var(--glow2), transparent 65%),
+      var(--bg);
     background-attachment: fixed;
     transition: background-color .2s, color .2s;
   }
   ::selection { background: var(--accent); color: var(--accent-text); }
 
   header {
-    display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+    display: flex; align-items: center; gap: 12px; padding: 12px 18px;
     position: sticky; top: 0; z-index: 20; background: var(--glass);
-    -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
     border-bottom: 1px solid var(--line);
   }
   header::after {
     content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
-    background: linear-gradient(90deg, var(--accent), var(--accent2), transparent 85%); opacity: .75;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), transparent 82%); opacity: .85;
   }
   .header-title { flex: 1; min-width: 0; }
   h1 {
-    margin: 0; font-size: 20px; line-height: 1.2; font-weight: 800; letter-spacing: -.01em;
-    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    margin: 0; font-size: 20px; line-height: 1.2; font-weight: 800; letter-spacing: -.02em;
+    background: linear-gradient(95deg, var(--accent), var(--accent2));
     -webkit-background-clip: text; background-clip: text; color: transparent;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
   .icon-btn {
-    flex: none; width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--line);
-    background: var(--card); color: var(--text); font-size: 17px; cursor: pointer;
-    display: grid; place-items: center; box-shadow: var(--shadow);
-    transition: border-color .15s, transform .15s, color .15s;
+    flex: none; width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--card-soft); color: var(--text); font-size: 16px; cursor: pointer;
+    display: grid; place-items: center;
+    transition: border-color .15s, transform .15s, color .15s, background .15s;
   }
-  .icon-btn:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); transform: translateY(-1px); }
   .icon-btn.spin { animation: spin .7s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
   nav {
     position: fixed; top: var(--top); left: 0; bottom: 0; width: var(--side); z-index: 15;
     overflow-y: auto; padding: 14px 10px; background: var(--glass);
-    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
     border-right: 1px solid var(--line); transition: transform .25s ease;
   }
   nav .label {
     color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase;
-    letter-spacing: .08em; padding: 4px 12px 8px;
+    letter-spacing: .1em; padding: 4px 12px 8px;
   }
   nav button {
     display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
-    border: 0; background: none; color: var(--text); padding: 9px 12px; margin: 2px 0;
-    border-radius: 10px; cursor: pointer; font: inherit; font-size: 14px;
-    transition: background .15s, padding-left .15s, color .15s;
+    border: 1px solid transparent; background: none; color: var(--text); padding: 9px 12px; margin: 3px 0;
+    border-radius: 12px; cursor: pointer; font: inherit; font-size: 14px; font-weight: 500;
+    transition: background .15s, transform .15s, color .15s, border-color .15s;
   }
-  nav button .ico { width: 20px; text-align: center; font-size: 16px; flex: none; }
+  nav button .ico { width: 22px; text-align: center; font-size: 16px; flex: none; }
   nav button .txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  nav button:hover { background: var(--hover); padding-left: 16px; }
+  nav button:hover { background: var(--hover); transform: translateX(3px); }
   nav button[aria-current="true"] {
     background: linear-gradient(135deg, var(--accent), var(--accent2));
-    color: #fff; font-weight: 600; box-shadow: 0 4px 14px var(--glow1);
+    color: #fff; font-weight: 600; box-shadow: 0 6px 18px var(--glow1);
   }
   body.closed nav { transform: translateX(-100%); }
   .shade { display: none; }
 
   main, footer { margin-left: var(--side); transition: margin-left .25s ease; }
   body.closed main, body.closed footer { margin-left: 0; }
-  main { padding: 20px 16px 48px; }
-  main .card { max-width: 1060px; margin: 0 auto; }
+  main { padding: 22px 18px 52px; }
+  main .card { max-width: 1080px; margin: 0 auto; }
   main .card:has(.board-page) { max-width: 1280px; }
 
   @media (max-width: 820px) {
     main, footer { margin-left: 0; }
-    nav { background: var(--card); box-shadow: 0 0 40px rgba(0,0,0,.28); }
+    nav { background: var(--card); box-shadow: 0 0 40px rgba(0,0,0,.35); }
     body:not(.closed) .shade {
       display: block; position: fixed; inset: var(--top) 0 0 0; z-index: 14;
-      background: rgba(0,0,0,.38);
+      background: rgba(0,0,0,.45); backdrop-filter: blur(2px);
     }
   }
 
   .card {
-    background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 24px;
     box-shadow: var(--shadow);
   }
-  #content > * { animation: rise .28s ease both; }
-  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+  #content > * { animation: rise .28s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
   .controls {
     position: sticky; top: var(--top); z-index: 5; background: var(--card);
-    margin: -22px -22px 18px; padding: 14px 22px; border-bottom: 1px solid var(--line);
-    border-radius: 16px 16px 0 0;
+    margin: -24px -24px 20px; padding: 14px 24px; border-bottom: 1px solid var(--line);
+    border-radius: 20px 20px 0 0;
   }
-  .tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .controls .filters { margin: 12px 0 0; }
   input[type=search] {
     flex: 1; min-width: 180px; padding: 10px 14px 10px 38px; font: inherit;
     border: 1px solid var(--line); border-radius: 999px; color: var(--text);
-    background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%239a94a8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m14 14-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px center;
+    background: var(--card-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%239a94a8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m14 14-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px center;
   }
   .btn-pill {
-    font: inherit; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px;
-    cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--text);
+    font: inherit; font-size: 13px; font-weight: 600; padding: 8px 15px; border-radius: 999px;
+    cursor: pointer; border: 1px solid var(--line); background: var(--card-soft); color: var(--text);
     transition: border-color .15s, color .15s, background .15s; white-space: nowrap;
   }
-  .btn-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--hover); }
+  .btn-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
   input:focus, select:focus, button:focus-visible {
-    outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow1);
+    outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
   }
 
-  h2 { margin: 0 0 14px; font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+  h2 { margin: 0 0 16px; font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; }
   .filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; }
   .filters label {
-    display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 600;
-    text-transform: uppercase; letter-spacing: .05em; color: var(--muted);
+    display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
   }
   .filters select, .filters input {
-    font: inherit; font-size: 14px; color: var(--text); background: var(--bg);
-    border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px;
-    text-transform: none; letter-spacing: 0; font-weight: 400;
+    font: inherit; font-size: 14px; color: var(--text); background: var(--card-soft);
+    border: 1px solid var(--line); border-radius: 10px; padding: 7px 11px;
+    text-transform: none; letter-spacing: 0; font-weight: 500;
   }
   .filters .range { display: flex; align-items: center; gap: 6px; color: var(--muted); }
   .filters input[type=number] { width: 78px; }
 
   .count {
-    display: inline-block; color: var(--accent); background: var(--hover); font-size: 13px;
-    font-weight: 600; margin: 0 0 10px; padding: 3px 11px; border-radius: 999px;
-  }
-  p { margin: 0 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .text { max-width: 76ch; font-size: 15.5px; line-height: 1.7; }
-  .text p { margin: 0 0 12px; }
-  .text p.item {
-    padding: 10px 14px; border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0;
-    background: var(--stripe);
-  }
-  .text p.note {
-    color: var(--muted); font-size: 14.5px; font-style: italic; padding: 10px 14px;
-    border: 1px dashed var(--line); border-radius: 10px;
-  }
-  .text h3 {
-    font-size: 17px; margin: 24px 0 10px; display: flex; align-items: center; gap: 10px;
-  }
-  .text h3::before {
-    content: ""; width: 6px; height: 18px; border-radius: 3px; flex: none;
-    background: linear-gradient(var(--accent), var(--accent2));
+    display: inline-block; color: var(--accent); background: var(--accent-soft); font-size: 12.5px;
+    font-weight: 700; margin: 0 0 12px; padding: 4px 12px; border-radius: 999px;
   }
 
+  /* Текстові розділи: сучасні картки (виправляє скріни 1 і 2) */
+  .text { max-width: 82ch; font-size: 15.5px; line-height: 1.65; }
+  .text p { margin: 0 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .text h3 {
+    font-size: 18px; margin: 22px 0 12px; display: flex; align-items: center; gap: 10px;
+    font-weight: 800; letter-spacing: -.01em;
+  }
+  .text h3::before {
+    content: ""; width: 6px; height: 20px; border-radius: 4px; flex: none;
+    background: linear-gradient(180deg, var(--accent), var(--accent2));
+  }
+  .rule-card {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 14px 16px; margin: 0 0 10px;
+    background: var(--card-soft); border: 1px solid var(--line);
+    border-radius: 14px;
+    transition: border-color .15s, transform .15s, background .15s;
+  }
+  .rule-card:hover { border-color: var(--accent); transform: translateX(3px); background: var(--hover); }
+  .rule-num {
+    flex: none; width: 28px; height: 28px; border-radius: 9px;
+    display: grid; place-items: center; font-size: 13px; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
+    box-shadow: 0 3px 10px var(--glow1);
+  }
+  .rule-body { flex: 1; min-width: 0; }
+
+  .callout {
+    padding: 14px 16px; margin: 12px 0; border-radius: 14px;
+    background: var(--card-soft); border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+  }
+  .callout.gold {
+    border-color: color-mix(in srgb, var(--gold) 45%, transparent);
+    border-left: 4px solid var(--gold);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 10%, var(--card-soft)), var(--card-soft));
+  }
+  .callout.note {
+    border-style: dashed; border-left-style: solid; border-left-color: var(--muted);
+    color: var(--muted); font-style: italic;
+  }
+  .price-badge {
+    display: inline-block; padding: 1px 8px; margin: 0 2px; border-radius: 8px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Вішліст (виправляє скрін 3) */
+  .wishlist-block { margin: 8px 0 22px; }
+  .wishlist-title {
+    font-size: 18px; font-weight: 800; margin: 0 0 12px;
+    display: flex; align-items: center; gap: 8px; color: var(--accent);
+  }
+  .wishlist-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px;
+  }
+  .wish-chip {
+    padding: 10px 14px; border-radius: 12px; background: var(--card-soft);
+    border: 1px solid var(--line); font-weight: 600; font-size: 14px;
+    transition: border-color .15s, transform .15s;
+  }
+  .wish-chip:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+  /* Таблиці (виправляє скрін 4: вирівнювання числових стовпців) */
   .wrap {
     overflow: auto; max-height: calc(100vh - 220px);
-    border: 1px solid var(--line); border-radius: 12px;
+    border: 1px solid var(--line); border-radius: 14px;
   }
   table { border-collapse: separate; border-spacing: 0; width: 100%; }
   th, td {
-    padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left;
-    vertical-align: top; white-space: pre-wrap;
+    padding: 11px 14px; border-bottom: 1px solid var(--line); text-align: left;
+    vertical-align: middle; white-space: pre-wrap;
   }
   tbody tr:last-child td { border-bottom: 0; }
   th {
     position: sticky; top: 0; z-index: 2; background: var(--head);
     cursor: pointer; user-select: none; white-space: nowrap;
-    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
     color: var(--muted); transition: color .15s;
   }
   th:hover { color: var(--accent); }
   th .arrow { color: var(--accent); font-size: 11px; margin-left: 4px; }
+  th.num, td.num { text-align: center; font-variant-numeric: tabular-nums; }
+  td.num { font-weight: 800; color: var(--accent); }
   tbody tr:nth-child(even) { background: var(--stripe); }
   tbody tr:hover { background: var(--hover); }
-  td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 
   a {
     color: var(--accent);
-    text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+    text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
     text-underline-offset: 3px;
   }
   a:hover { text-decoration-color: currentColor; }
 
-  /* Рейтинг (донатери тощо) */
+  /* Рейтинг (донатери) */
   .board-title {
-    text-align: center; font-size: 25px; margin: 6px 0 22px;
+    text-align: center; font-size: 25px; margin: 6px 0 22px; font-weight: 800;
     background: linear-gradient(90deg, var(--accent), var(--accent2));
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
@@ -209,7 +262,7 @@
   .donor {
     position: relative; display: grid; grid-template-columns: auto 1fr;
     grid-template-areas: "avatar who" "bar bar"; align-items: center; gap: 4px 12px;
-    padding: 12px 14px; overflow: hidden; background: var(--card);
+    padding: 12px 14px; overflow: hidden; background: var(--card-soft);
     border: 1px solid var(--line); border-radius: 14px;
     transition: transform .15s, box-shadow .15s, border-color .15s;
   }
@@ -220,7 +273,7 @@
   }
   .donor .avatar {
     grid-area: avatar; width: 44px; height: 44px; display: grid; place-items: center; flex: none;
-    border-radius: 50%; font-size: 22px; line-height: 1; background: var(--hover);
+    border-radius: 50%; font-size: 22px; line-height: 1; background: var(--accent-soft);
   }
   .donor .avatar.letter {
     background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
@@ -238,7 +291,6 @@
   }
   .donor.top2 { --medal: var(--silver); }
   .donor.top3 { --medal: var(--bronze); }
-  .donor.top:hover { border-color: var(--medal); }
   .donor.top .rank { font-size: 28px; top: 10px; right: 12px; }
   .donor.top .avatar {
     width: 62px; height: 62px; font-size: 32px;
@@ -253,13 +305,12 @@
   .donor.top .bar i { background: var(--medal); }
 
   .toast {
-    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
-    background: var(--text); color: var(--bg); padding: 9px 16px; border-radius: 999px;
-    font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; z-index: 50;
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--text); color: var(--bg); padding: 9px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; z-index: 50;
     transition: opacity .2s, transform .2s;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
   .msg { padding: 32px; color: var(--muted); text-align: center; }
   footer { padding: 0 16px 32px; text-align: center; color: var(--muted); font-size: 13px; }
 </style>
@@ -271,7 +322,7 @@
     <h1 id="title">Правила каналу PhillHess</h1>
     <div class="meta" id="meta">Завантаження…</div>
   </div>
-  <button class="icon-btn" id="refreshBtn" title="Оновити дані з таблиці" aria-label="Оновити дані">↻</button>
+  <button class="icon-btn" id="refreshBtn" title="Оновити дані" aria-label="Оновити дані">↻</button>
   <button class="icon-btn" id="themeBtn" title="Змінити тему" aria-label="Змінити тему">🌙</button>
 </header>
 
@@ -281,21 +332,21 @@
 <div class="shade" id="shade"></div>
 
 <main><div class="card" id="content"></div></main>
-<footer>Дані підтягуються з Google Таблиці наживо: зміни з'являються тут за кілька хвилин.</footer>
+<footer>Дані беруться з Google Таблиці та Donatello (якщо підключено donates.json).</footer>
 <div class="toast" id="toast">Скопійовано!</div>
 
 <script>
-/* ===================== НАЛАШТУВАННЯ ===================== */
 const CONFIG = {
   title: "Правила каналу PhillHess",
   pubId: "2PACX-1vQkB19hsOI4vLfmIVa_rz0hGmi3SfYX04QzixA0_Lhi9C4OZQ6X-r4PwiYCGI47DW9qL48amBb1Cz2g",
+  donatelloFile: "donates.json", // генерується GitHub Actions
   sheets: [
-    { name: "Топ-Донатерів", gid: "194926165", icon: "🏆" },
+    { name: "Топ-Донатерів", gid: "194926165", icon: "🏆", isDonors: true },
     { name: "Правила ауків", gid: "562179369", icon: "🔨" },
     { name: "Правила викупів", gid: "1001749014", icon: "💰" },
     { name: "Заборонки", gid: "1733411919", icon: "🚫" },
     { name: "СабДей", gid: "1734902075", icon: "🎉" },
-    { name: "Черги", gid: "320091884", icon: "📋" },
+    { name: "Черги", gid: "320091884", icon: "📋", isQueue: true },
     { name: "Ігри пройдені на стрімі", gid: "627557544", icon: "🎮" },
     { name: "Аніме/Фільми/Серіали", gid: "1427312915", icon: "🎬" },
     { name: "ККК", gid: "1937119618", icon: "⭐" },
@@ -305,17 +356,14 @@ const CONFIG = {
     { name: "КОЛЕСО", gid: "1529925251", icon: "🎡" },
   ],
 };
-/* ======================================================== */
 
 const $ = (id) => document.getElementById(id);
 const cache = {};
-let state = null;
-let sortCol = -1, sortDir = 1, query = "", filters = { cat: {}, num: {} }, current = null;
+let state = null, sortCol = -1, sortDir = 1, query = "", filters = { cat: {}, num: {} }, current = null;
 
 document.title = CONFIG.title;
 $("title").textContent = CONFIG.title;
 
-/* Тема */
 function applyTheme(t) {
   document.documentElement.setAttribute("data-theme", t);
   $("themeBtn").textContent = t === "dark" ? "☀️" : "🌙";
@@ -325,14 +373,10 @@ const savedTheme = (() => { try { return localStorage.getItem("theme"); } catch 
 applyTheme(savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 $("themeBtn").onclick = () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
 
-/* Тост-сповіщення */
 let toastTimer;
 function toast(msg) {
-  const el = $("toast");
-  el.textContent = msg;
-  el.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+  const el = $("toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
 }
 
 function parseCSV(text) {
@@ -354,7 +398,7 @@ function parseCSV(text) {
 }
 
 const toNum = (s) => {
-  const t = s.replace(/\s/g, "").replace(",", ".");
+  const t = String(s).replace(/\s/g, "").replace(",", ".");
   return /^-?\d+(\.\d+)?$/.test(t) ? parseFloat(t) : null;
 };
 
@@ -379,11 +423,9 @@ function shape(raw) {
   const w = rows[0] ? rows[0].length : 0;
   const filled = r => r.filter(c => c !== "").length;
   if (w <= 1) return { lead: rows.map(r => r.join("")), header: [], rows: [], numCols: new Set() };
-
   const first = rows.findIndex(r => filled(r) >= 2);
   const lead = rows.slice(0, first).map(r => r.filter(Boolean).join(" "));
-  let body = rows.slice(first);
-  let header = [];
+  let body = rows.slice(first), header = [];
   if (body.length > 1 && body[0].every(c => c === "" || toNum(c) === null)) {
     header = body[0]; body = body.slice(1);
   } else {
@@ -397,10 +439,12 @@ function shape(raw) {
 }
 
 function esc(s) {
-  return s.replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  return String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
 }
 function linkify(s) {
-  return esc(s).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+  return esc(s)
+    .replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`)
+    .replace(/(\b\d[\d\s]*\s*грн\.?)/gi, `<span class="price-badge">$1</span>`);
 }
 
 function filterCols(s) {
@@ -414,59 +458,7 @@ function filterCols(s) {
   });
   return { cats, nums };
 }
-
-function colName(s, i) { return s.header[i] || `Стовпець ${i + 1}`; }
-
-function render() {
-  const s = state;
-  const hasTable = s.rows.length > 0;
-  let html = `<div class="controls"><div class="tools">` +
-    `<input type="search" id="q" placeholder="Пошук у розділі…" aria-label="Пошук" value="${esc(query)}">` +
-    `<button type="button" class="btn-pill" id="copyLinkBtn" title="Скопіювати посилання на цей розділ">🔗 Посилання</button>` +
-    `</div>`;
-  if (hasTable) {
-    const { cats, nums } = filterCols(s);
-    if (cats.length || nums.length) {
-      html += `<div class="filters">`;
-      cats.forEach(i => {
-        const counts = {};
-        s.rows.forEach(r => { if (r[i]) counts[r[i]] = (counts[r[i]] || 0) + 1; });
-        const opts = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-        html += `<label>${esc(colName(s, i))}<select data-cat="${i}"><option value="">Усі</option>` +
-          opts.map(([v, n]) => `<option value="${esc(v)}"${filters.cat[i] === v ? " selected" : ""}>${esc(v.replace(/\n/g, " "))} (${n})</option>`).join("") +
-          `</select></label>`;
-      });
-      nums.forEach(i => {
-        const f = filters.num[i] || {};
-        html += `<label>${esc(colName(s, i))}<span class="range">` +
-          `<input type="number" inputmode="decimal" data-num="${i}" data-edge="min" placeholder="від" value="${f.min ?? ""}">` +
-          `<span>–</span><input type="number" inputmode="decimal" data-num="${i}" data-edge="max" placeholder="до" value="${f.max ?? ""}"></span></label>`;
-      });
-      html += `<button type="button" class="btn-pill" id="reset">Скинути</button></div>`;
-    }
-  }
-  html += `</div><div id="lead"${hasTable ? "" : ' class="text"'}></div>`;
-  if (hasTable) html += `<div id="tableArea"></div>`;
-  $("content").innerHTML = html;
-  renderBody();
-
-  $("copyLinkBtn").onclick = async () => {
-    try { await navigator.clipboard.writeText(location.href); toast("Посилання скопійовано!"); }
-    catch { toast("Не вдалося скопіювати"); }
-  };
-  const input = $("q");
-  if (input) input.addEventListener("input", () => { query = input.value; renderBody(); });
-  $("content").querySelectorAll("select[data-cat]").forEach(el => el.addEventListener("change", () => {
-    filters.cat[el.dataset.cat] = el.value; renderBody();
-  }));
-  $("content").querySelectorAll("input[data-num]").forEach(el => el.addEventListener("input", () => {
-    const i = el.dataset.num; filters.num[i] = filters.num[i] || {};
-    filters.num[i][el.dataset.edge] = el.value === "" ? undefined : parseFloat(el.value.replace(",", "."));
-    renderBody();
-  }));
-  const reset = $("reset");
-  if (reset) reset.addEventListener("click", () => { filters = { cat: {}, num: {} }; query = ""; render(); });
-}
+const colName = (s, i) => s.header[i] || `Стовпець ${i + 1}`;
 
 function textHTML(items, withTitle) {
   const paras = [];
@@ -476,169 +468,16 @@ function textHTML(items, withTitle) {
     else paras.push(line);
   }));
   return paras.map((t, i) => {
-    if (i === 0 && withTitle && t.length < 90) return `<h2>${linkify(t)}</h2>`;
-    if (/:$/.test(t) && t.length < 80) return `<h3>${linkify(t)}</h3>`;
-    if (/^(\d+[.)]|[◉•\-–—*])\s/.test(t)) return `<p class="item">${linkify(t)}</p>`;
-    if (/^(P\.?S\.?|ОФК)/i.test(t)) return `<p class="note">${linkify(t)}</p>`;
+    if (i === 0 && withTitle && t.length < 90) return `<h2>${esc(t)}</h2>`;
+    if (/:$/.test(t) && t.length < 80) return `<h3>${esc(t)}</h3>`;
+    const mNum = t.match(/^(\d+)[.)]\s+([\s\S]+)$/);
+    if (mNum) return `<div class="rule-card"><span class="rule-num">${mNum[1]}</span><div class="rule-body">${linkify(mNum[2])}</div></div>`;
+    if (/^[◉•\-–—*]\s+/.test(t)) return `<div class="rule-card"><span class="rule-num">•</span><div class="rule-body">${linkify(t.replace(/^[◉•\-–—*]\s+/, ""))}</div></div>`;
+    if (/геніалич/i.test(t)) return `<div class="callout gold">${linkify(t)}</div>`;
+    if (/^наприклад[:\s]/i.test(t)) return `<div class="callout">${linkify(t)}</div>`;
+    if (/^(P\.?S\.?|ОФК)/i.test(t)) return `<div class="callout note">${linkify(t)}</div>`;
     return `<p>${linkify(t)}</p>`;
   }).join("");
 }
 
-const BOARD_LINE = /^(.+?)\s*(?:[-–—]\s*|\s)(\d[\d\s]*\d|\d)\s*([^\p{L}\p{N}]*)$/u;
-function boardOf(lead) {
-  const lines = lead.flatMap(t => t.split("\n")).map(x => x.trim()).filter(Boolean);
-  const start = lines.findIndex(l => BOARD_LINE.test(l));
-  if (start < 0) return null;
-  const list = lines.slice(start);
-  const hits = list.filter(l => BOARD_LINE.test(l)).length;
-  if (hits < 5 || hits < list.length * 0.8) return null;
-  const items = list.map((raw, i) => {
-    const m = raw.match(BOARD_LINE);
-    return m ? { rank: i + 1, name: m[1].trim(), amount: toNum(m[2]), icon: m[3].trim(), raw }
-             : { rank: i + 1, name: raw, amount: null, icon: "", raw };
-  });
-  return { intro: lines.slice(0, start), items, max: Math.max(0, ...items.map(x => x.amount || 0)) };
-}
-
-function boardHTML(b, q) {
-  const items = q ? b.items.filter(x => x.raw.toLowerCase().includes(q)) : b.items;
-  const medals = ["🥇", "🥈", "🥉"];
-  const card = x => {
-    const has = x.amount !== null;
-    const icon = x.icon || ([...x.name][0] || "?").toUpperCase();
-    return `<div class="donor${x.rank <= 3 ? " top top" + x.rank : ""}" title="${esc(x.raw)}">` +
-      `<span class="rank">${x.rank <= 3 ? medals[x.rank - 1] : "#" + x.rank}</span>` +
-      `<span class="avatar${x.icon ? "" : " letter"}">${esc(icon)}</span>` +
-      `<span class="who"><span class="name">${esc(x.name)}</span>` +
-      (has ? `<span class="amount">${x.amount.toLocaleString("uk-UA")}</span>` : "") + `</span>` +
-      (has && b.max ? `<span class="bar"><i style="width:${Math.max(2, x.amount / b.max * 100).toFixed(1)}%"></i></span>` : "") +
-      `</div>`;
-  };
-  const top = items.filter(x => x.rank <= 3), rest = items.filter(x => x.rank > 3);
-  const badge = q ? `<div class="count">Знайдено ${items.length} з ${b.items.length}</div>` : "";
-  return badge +
-    (q ? "" : b.intro.map((t, i) => i === 0 ? `<h2 class="board-title">${linkify(t)}</h2>` : `<p>${linkify(t)}</p>`).join("")) +
-    (top.length ? `<div class="podium">${top.map(card).join("")}</div>` : "") +
-    (rest.length ? `<div class="board">${rest.map(card).join("")}</div>` : "") +
-    (items.length ? "" : `<div class="msg">Нічого не знайдено</div>`);
-}
-
-function renderBody() {
-  const s = state, q = query.trim().toLowerCase();
-  const hasTable = s.rows.length > 0;
-  if (!hasTable) {
-    if (s.board === undefined) s.board = boardOf(s.lead);
-    if (s.board) { $("lead").className = "board-page"; $("lead").innerHTML = boardHTML(s.board, q); return; }
-  }
-  const lead = (!hasTable && q) ? s.lead.filter(t => t.toLowerCase().includes(q)) : s.lead;
-  const leadBadge = (!hasTable && q && s.lead.length) ? `<div class="count">Збігів: ${lead.length}</div>` : "";
-  $("lead").innerHTML = leadBadge + (hasTable ? lead.map((t, i) =>
-      i === 0 && !q && t.length < 90 && !t.includes("\n") ? `<h2>${linkify(t)}</h2>` : `<p>${linkify(t)}</p>`).join("")
-    : textHTML(lead, !q)) + (!hasTable && !lead.length ? `<div class="msg">${q ? "Нічого не знайдено" : "Аркуш порожній"}</div>` : "");
-  if (!hasTable) return;
-
-  let view = s.rows.filter(r => {
-    if (q && !r.some(c => c.toLowerCase().includes(q))) return false;
-    for (const [i, v] of Object.entries(filters.cat)) if (v && r[i] !== v) return false;
-    for (const [i, f] of Object.entries(filters.num)) {
-      if (!f) continue;
-      const n = toNum(r[i] || "");
-      if ((f.min !== undefined && !isNaN(f.min)) || (f.max !== undefined && !isNaN(f.max))) {
-        if (n === null) return false;
-        if (f.min !== undefined && !isNaN(f.min) && n < f.min) return false;
-        if (f.max !== undefined && !isNaN(f.max) && n > f.max) return false;
-      }
-    }
-    return true;
-  });
-  if (sortCol >= 0) {
-    view.sort((a, b) => {
-      const x = toNum(a[sortCol]), y = toNum(b[sortCol]);
-      if (x !== null && y !== null) return (x - y) * sortDir;
-      if (x !== null || y !== null) return (x === null ? 1 : -1);
-      return a[sortCol].localeCompare(b[sortCol], "uk", { numeric: true }) * sortDir;
-    });
-  }
-  const showHead = s.header.some(Boolean);
-  let html = "";
-  if (view.length !== s.rows.length) html += `<div class="count">Показано ${view.length} з ${s.rows.length}</div>`;
-  html += `<div class="wrap"><table>`;
-  if (showHead) html += "<thead><tr>" + s.header.map((h, i) =>
-    `<th data-i="${i}">${linkify(h)}<span class="arrow">${i === sortCol ? (sortDir > 0 ? "▲" : "▼") : ""}</span></th>`).join("") + "</tr></thead>";
-  html += "<tbody>" + view.map(r => "<tr>" + r.map((c, i) =>
-    `<td${s.numCols.has(i) ? ' class="num"' : ""}>${linkify(c)}</td>`).join("") + "</tr>").join("") + "</tbody></table></div>";
-  if (!view.length) html += `<div class="msg">Нічого не знайдено</div>`;
-  $("tableArea").innerHTML = html;
-  $("tableArea").querySelectorAll("th").forEach(th => th.addEventListener("click", () => {
-    const i = +th.dataset.i;
-    if (sortCol === i) sortDir = -sortDir; else { sortCol = i; sortDir = 1; }
-    renderBody();
-  }));
-}
-
-async function show(sheet, force = false) {
-  $("tabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-current", String(b.dataset.gid === sheet.gid)));
-  if (location.hash !== "#gid=" + sheet.gid) history.replaceState(null, "", "#gid=" + sheet.gid);
-  sortCol = -1; query = ""; filters = { cat: {}, num: {} }; current = sheet.gid;
-  if (force) delete cache[sheet.gid];
-  if (!cache[sheet.gid]) $("content").innerHTML = `<div class="msg">Завантажую «${esc(sheet.name)}»…</div>`;
-  try {
-    if (!cache[sheet.gid]) {
-      $("refreshBtn").classList.add("spin");
-      const url = `https://docs.google.com/spreadsheets/d/e/${CONFIG.pubId}/pub?output=csv&gid=${sheet.gid}&t=${Date.now()}`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      cache[sheet.gid] = shape(parseCSV(await res.text()));
-    }
-    if (current !== sheet.gid) return;
-    state = cache[sheet.gid];
-    render();
-    $("meta").textContent = `Оновлено ${new Date().toLocaleString("uk-UA")}`;
-  } catch (e) {
-    console.error(e);
-    if (current !== sheet.gid) return;
-    $("content").innerHTML = `<div class="msg">Не вдалося завантажити аркуш. Перевір, що таблиця опублікована в Інтернеті.</div>`;
-    $("meta").textContent = "Помилка завантаження";
-  } finally {
-    $("refreshBtn").classList.remove("spin");
-  }
-}
-
-CONFIG.sheets.forEach(s => {
-  const b = document.createElement("button");
-  b.dataset.gid = s.gid;
-  b.innerHTML = `<span class="ico">${s.icon || "📄"}</span><span class="txt">${esc(s.name)}</span>`;
-  b.onclick = () => { show(s); if (isMobile()) setMenu(false); window.scrollTo(0, 0); };
-  $("tabs").appendChild(b);
-});
-
-$("refreshBtn").onclick = () => {
-  const sheet = fromHash();
-  show(sheet, true);
-  toast("Дані оновлено");
-};
-
-const isMobile = () => matchMedia("(max-width: 820px)").matches;
-function setMenu(open) {
-  document.body.classList.toggle("closed", !open);
-  $("menuBtn").setAttribute("aria-expanded", String(open));
-  if (!isMobile()) try { localStorage.setItem("menuOpen", open ? "1" : "0"); } catch (e) {}
-}
-let saved = null; try { saved = localStorage.getItem("menuOpen"); } catch (e) {}
-setMenu(isMobile() ? false : saved !== "0");
-$("menuBtn").onclick = () => setMenu(document.body.classList.contains("closed"));
-$("shade").onclick = () => setMenu(false);
-
-const fitTop = () => document.documentElement.style.setProperty("--top", document.querySelector("header").offsetHeight + "px");
-addEventListener("resize", fitTop); fitTop();
-document.addEventListener("keydown", e => { if (e.key === "Escape" && isMobile()) setMenu(false); });
-
-const fromHash = () => {
-  const g = (location.hash.match(/gid=(\d+)/) || [])[1];
-  return CONFIG.sheets.find(s => s.gid === g) || CONFIG.sheets[0];
-};
-window.addEventListener("hashchange", () => show(fromHash()));
-show(fromHash());
-</script>
-</body>
-</html>
+/* Спеціальний рендер для розділу «Черги» (
