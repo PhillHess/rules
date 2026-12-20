@@ -1169,8 +1169,15 @@ function renderBody() {
     }
     return true;
   });
+ const toDateMs = (s) => {
+    const m = String(s || "").trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+    return m ? new Date(+m[3], +m[2] - 1, +m[1]).getTime() : null;
+  };
   if (sortCol >= 0) {
     view.sort((a, b) => {
+      const d1 = toDateMs(a.cells[sortCol]), d2 = toDateMs(b.cells[sortCol]);
+      if (d1 !== null && d2 !== null) return (d1 - d2) * sortDir;
+      if (d1 !== null || d2 !== null) return (d1 === null ? 1 : -1);
       const x = toNum(a.cells[sortCol]), y = toNum(b.cells[sortCol]);
       if (x !== null && y !== null) return (x - y) * sortDir;
       if (x !== null || y !== null) return (x === null ? 1 : -1);
