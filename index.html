@@ -12,6 +12,7 @@
     --bg: #f4f2fa; --card: #ffffff; --card-soft: #f7f5fc; --text: #161321; --muted: #625c75;
     --line: rgba(35,18,75,.09); --head: #efeaf9; --accent: #7c3aed; --accent2: #ec4899;
     --accent-soft: rgba(124,58,237,.10); --accent-text: #ffffff;
+    --danger: #ef4444; --danger-soft: rgba(239,68,68,.12);
     --hover: rgba(124,58,237,.055); --stripe: rgba(124,58,237,.022);
     --glass: rgba(255,255,255,.78);
     --glow1: rgba(124,58,237,.16); --glow2: rgba(236,72,153,.12);
@@ -26,6 +27,7 @@
     --bg: #09070f; --card: #120f1c; --card-soft: #181425; --text: #f3f0fa; --muted: #9a93af;
     --line: rgba(255,255,255,.075); --head: #1b1629; --accent: #a78bfa; --accent2: #f472b6;
     --accent-soft: rgba(167,139,250,.14); --accent-text: #0f0c18;
+    --danger: #f87171; --danger-soft: rgba(248,113,113,.15);
     --hover: rgba(167,139,250,.085); --stripe: rgba(255,255,255,.018);
     --glass: rgba(12,9,20,.82);
     --glow1: rgba(139,92,246,.22); --glow2: rgba(236,72,153,.13);
@@ -210,7 +212,11 @@
   }
   .btn-accent:hover { color: #fff; filter: brightness(1.06); }
   .btn-accent:disabled { opacity: .6; cursor: not-allowed; transform: none; }
-  input:focus, select:focus, button:focus-visible {
+  .btn-danger {
+    background: var(--danger-soft); color: var(--danger); border-color: transparent;
+  }
+  .btn-danger:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+  input:focus, select:focus, textarea:focus, button:focus-visible {
     outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
   }
 
@@ -233,11 +239,51 @@
     display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 700;
     color: var(--muted); text-transform: uppercase; letter-spacing: .05em;
   }
-  .admin-form input {
+  .admin-form input, .admin-form textarea {
     width: 100%; font: inherit; font-size: 14px; color: var(--text);
     background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px;
   }
   .admin-note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+  /* Row Action Buttons */
+  .row-actions { display: flex; gap: 6px; justify-content: center; white-space: nowrap; }
+  .act-btn {
+    width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--card-soft); color: var(--text); cursor: pointer; font-size: 13px;
+    display: inline-grid; place-items: center;
+    transition: background .18s, border-color .18s, color .18s, transform .18s;
+  }
+  .act-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); transform: scale(1.06); }
+  .act-btn.del:hover { border-color: var(--danger); color: var(--danger); background: var(--danger-soft); }
+
+  /* Edit Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 60; background: rgba(9, 7, 15, .62);
+    backdrop-filter: blur(5px); display: none; place-items: center; padding: 16px;
+    animation: fadeIn .2s ease both;
+  }
+  .modal-backdrop.open { display: grid; }
+  .modal {
+    width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    padding: 24px; box-shadow: var(--shadow);
+    animation: riseIn .25s var(--ease) both;
+  }
+  .modal h3 {
+    margin: 0 0 16px; font-family: var(--font-display); font-size: 17px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .modal-fields { display: grid; gap: 12px; margin-bottom: 18px; }
+  .modal-fields label {
+    display: flex; flex-direction: column; gap: 5px; font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+  }
+  .modal-fields input, .modal-fields textarea {
+    width: 100%; font: inherit; font-size: 14.5px; color: var(--text);
+    background: var(--card-soft); border: 1px solid var(--line); border-radius: 10px;
+    padding: 9px 12px; resize: vertical;
+  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 
   h2 {
     margin: 0 0 18px; font-family: var(--font-display); font-size: 22px; font-weight: 700;
@@ -325,6 +371,7 @@
   .wish-chip {
     padding: 12px 15px; border-radius: 13px; background: var(--card-soft);
     border: 1px solid var(--line); font-weight: 600; font-size: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
     transition: border-color .22s var(--ease), transform .25s var(--ease), box-shadow .25s var(--ease), color .2s var(--ease);
   }
   .wish-chip:hover {
@@ -353,6 +400,7 @@
   th .arrow { color: var(--accent); font-size: 11px; margin-left: 5px; display: inline-block; transition: transform .2s var(--ease); }
   th.num, td.num { text-align: center !important; width: 120px; font-variant-numeric: tabular-nums; }
   td.num { font-family: var(--font-display); font-size: 13.5px; font-weight: 700; color: var(--accent); }
+  th.actions-col, td.actions-col { width: 92px; text-align: center !important; cursor: default; }
   tbody tr { transition: background-color .16s var(--ease); }
   tbody tr:nth-child(even) { background: var(--stripe); }
   tbody tr:hover { background: var(--hover); }
@@ -432,7 +480,7 @@
   .toast {
     position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px) scale(.95);
     background: var(--text); color: var(--bg); padding: 10px 20px; border-radius: 999px;
-    font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; z-index: 50;
+    font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; z-index: 70;
     box-shadow: 0 10px 28px rgba(0,0,0,.25);
     transition: opacity .22s var(--ease), transform .25s var(--ease);
   }
@@ -462,12 +510,31 @@
 <footer>Дані беруться з Google Таблиці наживо: зміни в таблиці з'являються тут за кілька хвилин.</footer>
 <div class="toast" id="toast">Скопійовано!</div>
 
+<!-- Edit Modal -->
+<div class="modal-backdrop" id="editModalBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <h3>
+      <span id="editModalTitle">Редагувати запис</span>
+      <button type="button" class="act-btn" id="editModalClose" aria-label="Закрити">✕</button>
+    </h3>
+    <form id="editModalForm">
+      <div class="modal-fields" id="editModalFields"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-pill btn-danger" id="editModalDelete">🗑️ Видалити рядок</button>
+        <div style="flex:1"></div>
+        <button type="button" class="btn-pill" id="editModalCancel">Скасувати</button>
+        <button type="submit" class="btn-pill btn-accent" id="editModalSave">💾 Зберегти</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
 const CONFIG = {
   title: "Правила каналу PhillHess",
   pubId: "2PACX-1vQkB19hsOI4vLfmIVa_rz0hGmi3SfYX04QzixA0_Lhi9C4OZQ6X-r4PwiYCGI47DW9qL48amBb1Cz2g",
   // Встав сюди свій URL веб-додатка з Google Apps Script (закінчується на /exec):
-  adminApiUrl: "https://script.google.com/macros/s/AKfycbzslvd_NHgrAs0abEIryBtquTuKUiJ82V-B3hKPUKcQYmPPwKaKw31Cy9orvObkdNSrww/exec",
+  adminApiUrl: "",
   sheets: [
     { name: "Топ-Донатерів", gid: "194926165", icon: "🏆" },
     { name: "Правила ауків", gid: "562179369", icon: "🔨" },
@@ -512,7 +579,7 @@ syncAdminBtn();
 let toastTimer;
 function toast(msg) {
   const el = $("toast"); el.textContent = msg; el.classList.add("show");
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
 }
 
 async function adminRequest(payload) {
@@ -579,40 +646,58 @@ const toNum = (s) => {
   return /^-?\d+(\.\d+)?$/.test(t) ? parseFloat(t) : null;
 };
 
+// Зберігаємо реальний 1-based номер рядка з Google Таблиці
 function shape(raw) {
-  let rows = raw.map(r => r.map(c => c.replace(/\s+$/g, "").replace(/^\s+/g, "")))
-                .filter(r => r.some(c => c !== ""));
-  const width = Math.max(0, ...rows.map(r => r.length));
-  rows = rows.map(r => { const x = r.slice(); while (x.length < width) x.push(""); return x; });
-  let cols = [...Array(width).keys()].filter(i => rows.some(r => r[i] !== ""));
-  rows = rows.map(r => cols.map(i => r[i]));
+  let indexed = raw
+    .map((r, idx) => ({ cells: r.map(c => c.replace(/\s+$/g, "").replace(/^\s+/g, "")), sheetRow: idx + 1 }))
+    .filter(item => item.cells.some(c => c !== ""));
+
+  const width = Math.max(0, ...indexed.map(it => it.cells.length));
+  indexed.forEach(it => { while (it.cells.length < width) it.cells.push(""); });
+
+  let cols = [...Array(width).keys()].filter(i => indexed.some(it => it.cells[i] !== ""));
+  indexed = indexed.map(it => ({ cells: cols.map(i => it.cells[i]), sheetRow: it.sheetRow }));
+
   let merged = true;
   while (merged) {
     merged = false;
-    const w = rows[0] ? rows[0].length : 0;
+    const w = indexed[0] ? indexed[0].cells.length : 0;
     for (let i = 0; i + 1 < w; i++) {
-      if (!rows.some(r => r[i] !== "" && r[i + 1] !== "")) {
-        rows = rows.map(r => [...r.slice(0, i), r[i] || r[i + 1], ...r.slice(i + 2)]);
+      if (!indexed.some(it => it.cells[i] !== "" && it.cells[i + 1] !== "")) {
+        indexed = indexed.map(it => ({
+          cells: [...it.cells.slice(0, i), it.cells[i] || it.cells[i + 1], ...it.cells.slice(i + 2)],
+          sheetRow: it.sheetRow
+        }));
         merged = true; break;
       }
     }
   }
-  const w = rows[0] ? rows[0].length : 0;
+
+  const w = indexed[0] ? indexed[0].cells.length : 0;
   const filled = r => r.filter(c => c !== "").length;
-  if (w <= 1) return { lead: rows.map(r => r.join("")), header: [], rows: [], numCols: new Set() };
-  const first = rows.findIndex(r => filled(r) >= 2);
-  const lead = rows.slice(0, first).map(r => r.filter(Boolean).join(" "));
-  let body = rows.slice(first), header = [];
-  if (body.length > 1 && body[0].every(c => c === "" || toNum(c) === null)) {
-    header = body[0]; body = body.slice(1);
-  } else {
-    header = body[0].map(() => "");
+  if (w <= 1) {
+    return {
+      lead: indexed.map(it => it.cells.join("")),
+      leadRows: indexed.map(it => it.sheetRow),
+      header: [], rows: [], rowIndices: [], numCols: new Set()
+    };
   }
+  const first = indexed.findIndex(it => filled(it.cells) >= 2);
+  const lead = indexed.slice(0, first).map(it => it.cells.filter(Boolean).join(" "));
+  const leadRows = indexed.slice(0, first).map(it => it.sheetRow);
+  let body = indexed.slice(first), header = [];
+  if (body.length > 1 && body[0].cells.every(c => c === "" || toNum(c) === null)) {
+    header = body[0].cells; body = body.slice(1);
+  } else {
+    header = body[0].cells.map(() => "");
+  }
+  const rows = body.map(it => it.cells);
+  const rowIndices = body.map(it => it.sheetRow);
   const numCols = new Set(header.map((_, i) => i).filter(i => {
-    const vals = body.map(r => r[i]).filter(Boolean);
+    const vals = rows.map(r => r[i]).filter(Boolean);
     return vals.length && vals.filter(v => toNum(v) !== null).length / vals.length > 0.7;
   }));
-  return { lead, header, rows: body, numCols };
+  return { lead, leadRows, header, rows, rowIndices, numCols };
 }
 
 function esc(s) {
@@ -637,24 +722,100 @@ function filterCols(s) {
 }
 const colName = (s, i) => s.header[i] || `Стовпець ${i + 1}`;
 
-function textHTML(items, withTitle) {
-  const paras = [];
-  items.forEach(t => t.split("\n").map(x => x.trim()).filter(Boolean).forEach(line => {
-    const prev = paras[paras.length - 1];
-    if (prev && /^[a-zа-яіїєґ(]/.test(line) && !/[.!?:»"]$/.test(prev)) paras[paras.length - 1] = prev + " " + line;
-    else paras.push(line);
-  }));
-  return paras.map((t, i) => {
+// Modal edit logic
+let editingTarget = null;
+function openEditModal(sheetRow, values, labels) {
+  editingTarget = { sheetRow, values: values.slice(), labels };
+  $("editModalTitle").textContent = `Редагувати рядок #${sheetRow}`;
+  $("editModalFields").innerHTML = values.map((val, i) => {
+    const label = labels[i] || `Стовпець ${i + 1}`;
+    const isLong = String(val).length > 55 || String(val).includes("\n");
+    return `<label>${esc(label)}` +
+      (isLong
+        ? `<textarea name="f${i}" rows="3">${esc(val)}</textarea>`
+        : `<input type="text" name="f${i}" value="${esc(val)}">`) +
+      `</label>`;
+  }).join("");
+  $("editModalBackdrop").classList.add("open");
+}
+function closeEditModal() {
+  $("editModalBackdrop").classList.remove("open");
+  editingTarget = null;
+}
+$("editModalClose").onclick = closeEditModal;
+$("editModalCancel").onclick = closeEditModal;
+$("editModalBackdrop").onclick = (e) => { if (e.target === $("editModalBackdrop")) closeEditModal(); };
+
+$("editModalForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!editingTarget) return;
+  const btn = $("editModalSave");
+  const newValues = [...$("editModalFields").querySelectorAll("input, textarea")].map(el => el.value.trim());
+  btn.disabled = true; btn.textContent = "Збереження…";
+  try {
+    const res = await adminRequest({ action: "updateRow", gid: current, rowIndex: editingTarget.sheetRow, row: newValues });
+    if (!res.ok) throw new Error(res.error || "Помилка оновлення");
+    toast("Рядок оновлено! Оновлюю…");
+    closeEditModal();
+    setTimeout(() => show(fromHash(), true), 800);
+  } catch (err) {
+    console.error(err);
+    toast(err.message || "Помилка оновлення");
+  } finally {
+    btn.disabled = false; btn.textContent = "💾 Зберегти";
+  }
+});
+
+$("editModalDelete").onclick = async () => {
+  if (!editingTarget) return;
+  if (!confirm(`Точно видалити рядок #${editingTarget.sheetRow} з Google Таблиці?`)) return;
+  const btn = $("editModalDelete");
+  btn.disabled = true;
+  try {
+    const res = await adminRequest({ action: "deleteRow", gid: current, rowIndex: editingTarget.sheetRow });
+    if (!res.ok) throw new Error(res.error || "Помилка видалення");
+    toast("Рядок видалено! Оновлюю…");
+    closeEditModal();
+    setTimeout(() => show(fromHash(), true), 800);
+  } catch (err) {
+    console.error(err);
+    toast(err.message || "Помилка видалення");
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+async function quickDeleteRow(sheetRow) {
+  if (!confirm(`Видалити рядок #${sheetRow} з Google Таблиці?`)) return;
+  try {
+    const res = await adminRequest({ action: "deleteRow", gid: current, rowIndex: sheetRow });
+    if (!res.ok) throw new Error(res.error || "Помилка видалення");
+    toast("Рядок видалено! Оновлюю…");
+    setTimeout(() => show(fromHash(), true), 800);
+  } catch (err) {
+    console.error(err);
+    toast(err.message || "Помилка видалення");
+  }
+}
+
+function textHTML(items, leadRows, withTitle) {
+  return items.map((t, i) => {
     const st = `style="--i:${Math.min(i, 12)}"`;
-    if (i === 0 && withTitle && t.length < 90) return `<h2 class="stagger" ${st}>${esc(t)}</h2>`;
-    if (/:$/.test(t) && t.length < 80) return `<h3 class="stagger" ${st}>${esc(t)}</h3>`;
+    const rIdx = leadRows ? leadRows[i] : null;
+    const actions = (isAdmin() && rIdx)
+      ? `<span class="row-actions" style="margin-left:auto;flex:none">` +
+        `<button type="button" class="act-btn" data-edit-text="${rIdx}" data-val="${esc(t)}" title="Редагувати">✏️</button>` +
+        `<button type="button" class="act-btn del" data-del-row="${rIdx}" title="Видалити">🗑️</button></span>`
+      : "";
+    if (i === 0 && withTitle && t.length < 90 && !t.includes("\n")) return `<h2 class="stagger" ${st}>${esc(t)}</h2>`;
+    if (/:$/.test(t) && t.length < 80) return `<h3 class="stagger" ${st}>${esc(t)} ${actions}</h3>`;
     const mNum = t.match(/^(\d+)[.)]\s+([\s\S]+)$/);
-    if (mNum) return `<div class="rule-card stagger" ${st}><span class="rule-num">${mNum[1]}</span><div class="rule-body">${linkify(mNum[2])}</div></div>`;
-    if (/^[◉•\-–—*]\s+/.test(t)) return `<div class="rule-card stagger" ${st}><span class="rule-num">•</span><div class="rule-body">${linkify(t.replace(/^[◉•\-–—*]\s+/, ""))}</div></div>`;
-    if (/геніалич/i.test(t)) return `<div class="callout gold stagger" ${st}>${linkify(t)}</div>`;
-    if (/^наприклад[:\s]/i.test(t)) return `<div class="callout stagger" ${st}>${linkify(t)}</div>`;
-    if (/^(P\.?S\.?|ОФК)/i.test(t)) return `<div class="callout note stagger" ${st}>${linkify(t)}</div>`;
-    return `<p class="stagger" ${st}>${linkify(t)}</p>`;
+    if (mNum) return `<div class="rule-card stagger" ${st}><span class="rule-num">${mNum[1]}</span><div class="rule-body">${linkify(mNum[2])}</div>${actions}</div>`;
+    if (/^[◉•\-–—*]\s+/.test(t)) return `<div class="rule-card stagger" ${st}><span class="rule-num">•</span><div class="rule-body">${linkify(t.replace(/^[◉•\-–—*]\s+/, ""))}</div>${actions}</div>`;
+    if (/геніалич/i.test(t)) return `<div class="callout gold stagger" style="display:flex;gap:10px;align-items:flex-start;--i:${Math.min(i, 12)}"><div style="flex:1">${linkify(t)}</div>${actions}</div>`;
+    if (/^наприклад[:\s]/i.test(t)) return `<div class="callout stagger" style="display:flex;gap:10px;align-items:flex-start;--i:${Math.min(i, 12)}"><div style="flex:1">${linkify(t)}</div>${actions}</div>`;
+    if (/^(P\.?S\.?|ОФК)/i.test(t)) return `<div class="callout note stagger" style="display:flex;gap:10px;align-items:flex-start;--i:${Math.min(i, 12)}"><div style="flex:1">${linkify(t)}</div>${actions}</div>`;
+    return `<div class="rule-card stagger" ${st} style="background:transparent;border-color:transparent;padding:6px 0"><div class="rule-body">${linkify(t)}</div>${actions}</div>`;
   }).join("");
 }
 
@@ -666,7 +827,7 @@ function renderQueue(s, q) {
   return `<div class="wishlist-block">` +
     `<div class="wishlist-title stagger" style="--i:0">📌 ВішЛіст</div>` +
     (items.length
-      ? `<div class="wishlist-grid">${items.map((it, i) => `<div class="wish-chip stagger" style="--i:${Math.min(i + 1, 14)}">${esc(it)}</div>`).join("")}</div>`
+      ? `<div class="wishlist-grid">${items.map((it, i) => `<div class="wish-chip stagger" style="--i:${Math.min(i + 1, 14)}"><span>${esc(it)}</span></div>`).join("")}</div>`
       : `<div class="msg">Нічого не знайдено</div>`) +
     `</div>`;
 }
@@ -716,7 +877,7 @@ function adminPanelHTML(s, hasTable) {
     ? s.header.map((h, i) => `<label>${esc(colName(s, i))}<input type="text" name="c${i}" placeholder="Значення…"></label>`).join("")
     : `<label style="grid-column:1/-1">Новий рядок / пункт<input type="text" name="c0" placeholder="Введіть текст…"></label>`;
   const warn = CONFIG.adminApiUrl
-    ? ""
+    ? `<div class="admin-note">💡 Ви в режимі адміна: натисніть ✏️ або 🗑️ навпроти будь-якого запису нижче, щоб редагувати чи видалити його.</div>`
     : `<div class="admin-note">⚠️ Щоб збереження працювало, вставте URL веб-додатка Apps Script у поле <code>adminApiUrl</code> в коді <code>index.html</code>.</div>`;
   return `<div class="admin-panel">` +
     `<div class="admin-head"><span>🛠️ Адмін-панель — додати запис</span></div>` +
@@ -782,8 +943,7 @@ function render() {
       const btn = $("adminSubmitBtn");
       const values = [...adminForm.querySelectorAll("input")].map(inp => inp.value.trim());
       if (values.every(v => v === "")) { toast("Заповніть хоча б одне поле"); return; }
-      btn.disabled = true;
-      btn.textContent = "Збереження…";
+      btn.disabled = true; btn.textContent = "Збереження…";
       try {
         const res = await adminRequest({ action: "append", gid: current, row: values });
         if (!res.ok) throw new Error(res.error || "Помилка збереження");
@@ -794,11 +954,32 @@ function render() {
         console.error(err);
         toast(err.message || "Помилка збереження");
       } finally {
-        btn.disabled = false;
-        btn.textContent = "➕ Додати в таблицю";
+        btn.disabled = false; btn.textContent = "➕ Додати в таблицю";
       }
     });
   }
+}
+
+function bindRowActions(container) {
+  container.querySelectorAll("[data-edit-row]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = +btn.dataset.editRow;
+      const sheetRow = state.rowIndices[idx];
+      const vals = state.rows[idx];
+      const labels = state.header.map((h, i) => h || `Стовпець ${i + 1}`);
+      openEditModal(sheetRow, vals, labels);
+    });
+  });
+  container.querySelectorAll("[data-edit-text]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const sheetRow = +btn.dataset.editText;
+      const val = btn.dataset.val;
+      openEditModal(sheetRow, [val], ["Текст пункту"]);
+    });
+  });
+  container.querySelectorAll("[data-del-row]").forEach(btn => {
+    btn.addEventListener("click", () => quickDeleteRow(+btn.dataset.delRow));
+  });
 }
 
 function renderBody() {
@@ -825,14 +1006,20 @@ function renderBody() {
     }
   }
 
-  const lead = (!hasTable && q) ? s.lead.filter(t => t.toLowerCase().includes(q)) : s.lead;
-  const leadBadge = (!hasTable && q && s.lead.length) ? `<div class="count">Збігів: ${lead.length}</div>` : "";
-  $("lead").innerHTML = leadBadge + (hasTable ? lead.map((t, i) =>
-      i === 0 && !q && t.length < 90 && !t.includes("\n") ? `<h2>${esc(t)}</h2>` : `<p>${linkify(t)}</p>`).join("")
-    : textHTML(lead, !q)) + (!hasTable && !lead.length ? `<div class="msg">${q ? "Нічого не знайдено" : "Аркуш порожній"}</div>` : "");
+  let leadItems = [], leadRows = [];
+  s.lead.forEach((t, i) => {
+    if (!hasTable && q && !t.toLowerCase().includes(q)) return;
+    leadItems.push(t);
+    leadRows.push(s.leadRows ? s.leadRows[i] : null);
+  });
+  const leadBadge = (!hasTable && q && s.lead.length) ? `<div class="count">Збігів: ${leadItems.length}</div>` : "";
+  $("lead").innerHTML = leadBadge + (hasTable
+    ? leadItems.map((t, i) => i === 0 && !q && t.length < 90 && !t.includes("\n") ? `<h2>${esc(t)}</h2>` : `<p>${linkify(t)}</p>`).join("")
+    : textHTML(leadItems, leadRows, !q)) + (!hasTable && !leadItems.length ? `<div class="msg">${q ? "Нічого не знайдено" : "Аркуш порожній"}</div>` : "");
+  if (isAdmin()) bindRowActions($("lead"));
   if (!hasTable) return;
 
-  let view = s.rows.filter(r => {
+  let view = s.rows.map((cells, origIdx) => ({ cells, origIdx, sheetRow: s.rowIndices[origIdx] })).filter(({ cells: r }) => {
     if (q && !r.some(c => c.toLowerCase().includes(q))) return false;
     for (const [i, v] of Object.entries(filters.cat)) if (v && r[i] !== v) return false;
     for (const [i, f] of Object.entries(filters.num)) {
@@ -848,26 +1035,37 @@ function renderBody() {
   });
   if (sortCol >= 0) {
     view.sort((a, b) => {
-      const x = toNum(a[sortCol]), y = toNum(b[sortCol]);
+      const x = toNum(a.cells[sortCol]), y = toNum(b.cells[sortCol]);
       if (x !== null && y !== null) return (x - y) * sortDir;
       if (x !== null || y !== null) return (x === null ? 1 : -1);
-      return a[sortCol].localeCompare(b[sortCol], "uk", { numeric: true }) * sortDir;
+      return a.cells[sortCol].localeCompare(b.cells[sortCol], "uk", { numeric: true }) * sortDir;
     });
   }
-  const showHead = s.header.some(Boolean);
+  const showHead = s.header.some(Boolean) || isAdmin();
   let html = view.length !== s.rows.length ? `<div class="count">Показано ${view.length} з ${s.rows.length}</div>` : "";
   html += `<div class="wrap"><table>`;
-  if (showHead) html += "<thead><tr>" + s.header.map((h, i) =>
-    `<th data-i="${i}"${s.numCols.has(i) ? ' class="num"' : ""}>${esc(h)}<span class="arrow">${i === sortCol ? (sortDir > 0 ? "▲" : "▼") : ""}</span></th>`).join("") + "</tr></thead>";
-  html += "<tbody>" + view.map(r => "<tr>" + r.map((c, i) =>
-    `<td${s.numCols.has(i) ? ' class="num"' : ""}>${linkify(c)}</td>`).join("") + "</tr>").join("") + "</tbody></table></div>";
+  if (showHead) {
+    html += "<thead><tr>" + s.header.map((h, i) =>
+      `<th data-i="${i}"${s.numCols.has(i) ? ' class="num"' : ""}>${esc(h)}<span class="arrow">${i === sortCol ? (sortDir > 0 ? "▲" : "▼") : ""}</span></th>`).join("") +
+      (isAdmin() ? `<th class="actions-col">Дії</th>` : "") + "</tr></thead>";
+  }
+  html += "<tbody>" + view.map(({ cells: r, origIdx, sheetRow }) =>
+    "<tr>" + r.map((c, i) => `<td${s.numCols.has(i) ? ' class="num"' : ""}>${linkify(c)}</td>`).join("") +
+    (isAdmin()
+      ? `<td class="actions-col"><div class="row-actions">` +
+        `<button type="button" class="act-btn" data-edit-row="${origIdx}" title="Редагувати">✏️</button>` +
+        `<button type="button" class="act-btn del" data-del-row="${sheetRow}" title="Видалити">🗑️</button>` +
+        `</div></td>`
+      : "") +
+    "</tr>").join("") + "</tbody></table></div>";
   if (!view.length) html += `<div class="msg">Нічого не знайдено</div>`;
   $("tableArea").innerHTML = html;
-  $("tableArea").querySelectorAll("th").forEach(th => th.addEventListener("click", () => {
+  $("tableArea").querySelectorAll("th[data-i]").forEach(th => th.addEventListener("click", () => {
     const i = +th.dataset.i;
     if (sortCol === i) sortDir = -sortDir; else { sortCol = i; sortDir = 1; }
     renderBody();
   }));
+  if (isAdmin()) bindRowActions($("tableArea"));
 }
 
 async function show(sheet, force = false) {
@@ -922,7 +1120,12 @@ $("shade").onclick = () => setMenu(false);
 
 const fitTop = () => document.documentElement.style.setProperty("--top", document.querySelector("header").offsetHeight + "px");
 addEventListener("resize", fitTop); fitTop();
-document.addEventListener("keydown", e => { if (e.key === "Escape" && isMobile()) setMenu(false); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    if ($("editModalBackdrop").classList.contains("open")) closeEditModal();
+    else if (isMobile()) setMenu(false);
+  }
+});
 
 const fromHash = () => {
   const g = (location.hash.match(/gid=(\d+)/) || [])[1];
