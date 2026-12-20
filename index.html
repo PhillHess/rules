@@ -157,7 +157,7 @@
     font-weight: 700; margin: 0 0 12px; padding: 4px 12px; border-radius: 999px;
   }
 
-  /* Текстові розділи: сучасні картки (виправляє скріни 1 і 2) */
+  /* Текстові розділи: сучасні картки */
   .text { max-width: 82ch; font-size: 15.5px; line-height: 1.65; }
   .text p { margin: 0 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
   .text h3 {
@@ -204,7 +204,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Вішліст (виправляє скрін 3) */
+  /* Вішліст окремим блоком */
   .wishlist-block { margin: 8px 0 22px; }
   .wishlist-title {
     font-size: 18px; font-weight: 800; margin: 0 0 12px;
@@ -220,7 +220,7 @@
   }
   .wish-chip:hover { border-color: var(--accent); transform: translateY(-2px); }
 
-  /* Таблиці (виправляє скрін 4: вирівнювання числових стовпців) */
+  /* Таблиці: строге центрування числових колонок */
   .wrap {
     overflow: auto; max-height: calc(100vh - 220px);
     border: 1px solid var(--line); border-radius: 14px;
@@ -239,7 +239,7 @@
   }
   th:hover { color: var(--accent); }
   th .arrow { color: var(--accent); font-size: 11px; margin-left: 4px; }
-  th.num, td.num { text-align: center; font-variant-numeric: tabular-nums; }
+  th.num, td.num { text-align: center !important; width: 120px; font-variant-numeric: tabular-nums; }
   td.num { font-weight: 800; color: var(--accent); }
   tbody tr:nth-child(even) { background: var(--stripe); }
   tbody tr:hover { background: var(--hover); }
@@ -332,16 +332,15 @@
 <div class="shade" id="shade"></div>
 
 <main><div class="card" id="content"></div></main>
-<footer>Дані беруться з Google Таблиці та Donatello (якщо підключено donates.json).</footer>
+<footer>Дані беруться з Google Таблиці наживо: зміни в таблиці з'являються тут за кілька хвилин.</footer>
 <div class="toast" id="toast">Скопійовано!</div>
 
 <script>
 const CONFIG = {
   title: "Правила каналу PhillHess",
   pubId: "2PACX-1vQkB19hsOI4vLfmIVa_rz0hGmi3SfYX04QzixA0_Lhi9C4OZQ6X-r4PwiYCGI47DW9qL48amBb1Cz2g",
-  donatelloFile: "donates.json", // генерується GitHub Actions
   sheets: [
-    { name: "Топ-Донатерів", gid: "194926165", icon: "🏆", isDonors: true },
+    { name: "Топ-Донатерів", gid: "194926165", icon: "🏆" },
     { name: "Правила ауків", gid: "562179369", icon: "🔨" },
     { name: "Правила викупів", gid: "1001749014", icon: "💰" },
     { name: "Заборонки", gid: "1733411919", icon: "🚫" },
@@ -480,4 +479,237 @@ function textHTML(items, withTitle) {
   }).join("");
 }
 
-/* Спеціальний рендер для розділу «Черги» (
+function renderQueue(s, q) {
+  const allCells = s.rows.flatMap(r => r).map(x => x.trim()).filter(Boolean);
+  const wishIdx = allCells.findIndex(x => /^вішліст$/i.test(x));
+  if (wishIdx === -1) return null;
+  const items = allCells.slice(wishIdx + 1).filter(x => !q || x.toLowerCase().includes(q));
+  return `<div class="wishlist-block">` +
+    `<div class="wishlist-title">📌 ВішЛіст</div>` +
+    (items.length
+      ? `<div class="wishlist-grid">${items.map(it => `<div class="wish-chip">${esc(it)}</div>`).join("")}</div>`
+      : `<div class="msg">Нічого не знайдено</div>`) +
+    `</div>`;
+}
+
+const BOARD_LINE = /^(.+?)\s*(?:[-–—]\s*|\s)(\d[\d\s]*\d|\d)\s*([^\p{L}\p{N}]*)$/u;
+function boardOf(lead) {
+  const lines = lead.flatMap(t => t.split("\n")).map(x => x.trim()).filter(Boolean);
+  const start = lines.findIndex(l => BOARD_LINE.test(l));
+  if (start < 0) return null;
+  const list = lines.slice(start);
+  const hits = list.filter(l => BOARD_LINE.test(l)).length;
+  if (hits < 5 || hits < list.length * 0.8) return null;
+  const items = list.map((raw, i) => {
+    const m = raw.match(BOARD_LINE);
+    return m ? { rank: i + 1, name: m[1].trim(), amount: toNum(m[2]), icon: m[3].trim(), raw }
+             : { rank: i + 1, name: raw, amount: null, icon: "", raw };
+  });
+  return { intro: lines.slice(0, start), items, max: Math.max(0, ...items.map(x => x.amount || 0)) };
+}
+
+function boardHTML(b, q) {
+  const items = q ? b.items.filter(x => (x.raw || x.name).toLowerCase().includes(q)) : b.items;
+  const medals = ["🥇", "🥈", "🥉"];
+  const card = x => {
+    const has = x.amount !== null && !isNaN(x.amount);
+    const icon = x.icon || ([...x.name][0] || "?").toUpperCase();
+    return `<div class="donor${x.rank <= 3 ? " top top" + x.rank : ""}" title="${esc(x.raw || x.name)}">` +
+      `<span class="rank">${x.rank <= 3 ? medals[x.rank - 1] : "#" + x.rank}</span>` +
+      `<span class="avatar${x.icon ? "" : " letter"}">${esc(icon)}</span>` +
+      `<span class="who"><span class="name">${esc(x.name)}</span>` +
+      (has ? `<span class="amount">${x.amount.toLocaleString("uk-UA")}</span>` : "") + `</span>` +
+      (has && b.max ? `<span class="bar"><i style="width:${Math.max(2, x.amount / b.max * 100).toFixed(1)}%"></i></span>` : "") +
+      `</div>`;
+  };
+  const top = items.filter(x => x.rank <= 3), rest = items.filter(x => x.rank > 3);
+  const badge = q ? `<div class="count">Знайдено ${items.length} з ${b.items.length}</div>` : "";
+  return badge +
+    (q ? "" : b.intro.map((t, i) => i === 0 ? `<h2 class="board-title">${esc(t)}</h2>` : `<p>${linkify(t)}</p>`).join("")) +
+    (top.length ? `<div class="podium">${top.map(card).join("")}</div>` : "") +
+    (rest.length ? `<div class="board">${rest.map(card).join("")}</div>` : "") +
+    (items.length ? "" : `<div class="msg">Нічого не знайдено</div>`);
+}
+
+function render() {
+  const s = state, hasTable = s.rows.length > 0 && !s.isQueueView;
+  let html = `<div class="controls"><div class="tools">` +
+    `<input type="search" id="q" placeholder="Пошук у розділі…" aria-label="Пошук" value="${esc(query)}">` +
+    `<button type="button" class="btn-pill" id="copyLinkBtn">🔗 Посилання</button>` +
+    `</div>`;
+  if (hasTable) {
+    const { cats, nums } = filterCols(s);
+    if (cats.length || nums.length) {
+      html += `<div class="filters">`;
+      cats.forEach(i => {
+        const counts = {};
+        s.rows.forEach(r => { if (r[i]) counts[r[i]] = (counts[r[i]] || 0) + 1; });
+        const opts = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        html += `<label>${esc(colName(s, i))}<select data-cat="${i}"><option value="">Усі</option>` +
+          opts.map(([v, n]) => `<option value="${esc(v)}"${filters.cat[i] === v ? " selected" : ""}>${esc(v.replace(/\n/g, " "))} (${n})</option>`).join("") +
+          `</select></label>`;
+      });
+      nums.forEach(i => {
+        const f = filters.num[i] || {};
+        html += `<label>${esc(colName(s, i))}<span class="range">` +
+          `<input type="number" inputmode="decimal" data-num="${i}" data-edge="min" placeholder="від" value="${f.min ?? ""}">` +
+          `<span>–</span><input type="number" inputmode="decimal" data-num="${i}" data-edge="max" placeholder="до" value="${f.max ?? ""}"></span></label>`;
+      });
+      html += `<button type="button" class="btn-pill" id="reset">Скинути</button></div>`;
+    }
+  }
+  html += `</div><div id="lead"${hasTable ? "" : ' class="text"'}></div>`;
+  if (hasTable) html += `<div id="tableArea"></div>`;
+  $("content").innerHTML = html;
+  renderBody();
+
+  $("copyLinkBtn").onclick = async () => {
+    try { await navigator.clipboard.writeText(location.href); toast("Посилання скопійовано!"); }
+    catch { toast("Не вдалося скопіювати"); }
+  };
+  const input = $("q");
+  if (input) input.addEventListener("input", () => { query = input.value; renderBody(); });
+  $("content").querySelectorAll("select[data-cat]").forEach(el => el.addEventListener("change", () => {
+    filters.cat[el.dataset.cat] = el.value; renderBody();
+  }));
+  $("content").querySelectorAll("input[data-num]").forEach(el => el.addEventListener("input", () => {
+    const i = el.dataset.num; filters.num[i] = filters.num[i] || {};
+    filters.num[i][el.dataset.edge] = el.value === "" ? undefined : parseFloat(el.value.replace(",", "."));
+    renderBody();
+  }));
+  const reset = $("reset");
+  if (reset) reset.addEventListener("click", () => { filters = { cat: {}, num: {} }; query = ""; render(); });
+}
+
+function renderBody() {
+  const s = state, q = query.trim().toLowerCase();
+  const sheetMeta = CONFIG.sheets.find(x => x.gid === current);
+
+  if (sheetMeta?.isQueue) {
+    const qHtml = renderQueue(s, q);
+    if (qHtml) {
+      $("lead").className = "";
+      $("lead").innerHTML = qHtml;
+      if ($("tableArea")) $("tableArea").innerHTML = "";
+      return;
+    }
+  }
+
+  const hasTable = s.rows.length > 0;
+  if (!hasTable) {
+    if (s.board === undefined) s.board = boardOf(s.lead);
+    if (s.board) {
+      $("lead").className = "board-page";
+      $("lead").innerHTML = boardHTML(s.board, q);
+      return;
+    }
+  }
+
+  const lead = (!hasTable && q) ? s.lead.filter(t => t.toLowerCase().includes(q)) : s.lead;
+  const leadBadge = (!hasTable && q && s.lead.length) ? `<div class="count">Збігів: ${lead.length}</div>` : "";
+  $("lead").innerHTML = leadBadge + (hasTable ? lead.map((t, i) =>
+      i === 0 && !q && t.length < 90 && !t.includes("\n") ? `<h2>${esc(t)}</h2>` : `<p>${linkify(t)}</p>`).join("")
+    : textHTML(lead, !q)) + (!hasTable && !lead.length ? `<div class="msg">${q ? "Нічого не знайдено" : "Аркуш порожній"}</div>` : "");
+  if (!hasTable) return;
+
+  let view = s.rows.filter(r => {
+    if (q && !r.some(c => c.toLowerCase().includes(q))) return false;
+    for (const [i, v] of Object.entries(filters.cat)) if (v && r[i] !== v) return false;
+    for (const [i, f] of Object.entries(filters.num)) {
+      if (!f) continue;
+      const n = toNum(r[i] || "");
+      if ((f.min !== undefined && !isNaN(f.min)) || (f.max !== undefined && !isNaN(f.max))) {
+        if (n === null) return false;
+        if (f.min !== undefined && !isNaN(f.min) && n < f.min) return false;
+        if (f.max !== undefined && !isNaN(f.max) && n > f.max) return false;
+      }
+    }
+    return true;
+  });
+  if (sortCol >= 0) {
+    view.sort((a, b) => {
+      const x = toNum(a[sortCol]), y = toNum(b[sortCol]);
+      if (x !== null && y !== null) return (x - y) * sortDir;
+      if (x !== null || y !== null) return (x === null ? 1 : -1);
+      return a[sortCol].localeCompare(b[sortCol], "uk", { numeric: true }) * sortDir;
+    });
+  }
+  const showHead = s.header.some(Boolean);
+  let html = view.length !== s.rows.length ? `<div class="count">Показано ${view.length} з ${s.rows.length}</div>` : "";
+  html += `<div class="wrap"><table>`;
+  if (showHead) html += "<thead><tr>" + s.header.map((h, i) =>
+    `<th data-i="${i}"${s.numCols.has(i) ? ' class="num"' : ""}>${esc(h)}<span class="arrow">${i === sortCol ? (sortDir > 0 ? "▲" : "▼") : ""}</span></th>`).join("") + "</tr></thead>";
+  html += "<tbody>" + view.map(r => "<tr>" + r.map((c, i) =>
+    `<td${s.numCols.has(i) ? ' class="num"' : ""}>${linkify(c)}</td>`).join("") + "</tr>").join("") + "</tbody></table></div>";
+  if (!view.length) html += `<div class="msg">Нічого не знайдено</div>`;
+  $("tableArea").innerHTML = html;
+  $("tableArea").querySelectorAll("th").forEach(th => th.addEventListener("click", () => {
+    const i = +th.dataset.i;
+    if (sortCol === i) sortDir = -sortDir; else { sortCol = i; sortDir = 1; }
+    renderBody();
+  }));
+}
+
+async function show(sheet, force = false) {
+  $("tabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-current", String(b.dataset.gid === sheet.gid)));
+  if (location.hash !== "#gid=" + sheet.gid) history.replaceState(null, "", "#gid=" + sheet.gid);
+  sortCol = -1; query = ""; filters = { cat: {}, num: {} }; current = sheet.gid;
+  if (force) delete cache[sheet.gid];
+  if (!cache[sheet.gid]) $("content").innerHTML = `<div class="msg">Завантажую «${esc(sheet.name)}»…</div>`;
+  try {
+    if (!cache[sheet.gid]) {
+      $("refreshBtn").classList.add("spin");
+      const url = `https://docs.google.com/spreadsheets/d/e/${CONFIG.pubId}/pub?output=csv&gid=${sheet.gid}&t=${Date.now()}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      cache[sheet.gid] = shape(parseCSV(await res.text()));
+      if (sheet.isQueue) cache[sheet.gid].isQueueView = true;
+    }
+    if (current !== sheet.gid) return;
+    state = cache[sheet.gid];
+    render();
+    $("meta").textContent = `Оновлено ${new Date().toLocaleString("uk-UA")}`;
+  } catch (e) {
+    console.error(e);
+    if (current !== sheet.gid) return;
+    $("content").innerHTML = `<div class="msg">Не вдалося завантажити аркуш. Перевір, що таблиця опублікована в Інтернеті.</div>`;
+    $("meta").textContent = "Помилка завантаження";
+  } finally {
+    $("refreshBtn").classList.remove("spin");
+  }
+}
+
+CONFIG.sheets.forEach(s => {
+  const b = document.createElement("button");
+  b.dataset.gid = s.gid;
+  b.innerHTML = `<span class="ico">${s.icon || "📄"}</span><span class="txt">${esc(s.name)}</span>`;
+  b.onclick = () => { show(s); if (isMobile()) setMenu(false); window.scrollTo(0, 0); };
+  $("tabs").appendChild(b);
+});
+
+$("refreshBtn").onclick = () => { show(fromHash(), true); toast("Дані оновлено"); };
+
+const isMobile = () => matchMedia("(max-width: 820px)").matches;
+function setMenu(open) {
+  document.body.classList.toggle("closed", !open);
+  $("menuBtn").setAttribute("aria-expanded", String(open));
+  if (!isMobile()) try { localStorage.setItem("menuOpen", open ? "1" : "0"); } catch (e) {}
+}
+let saved = null; try { saved = localStorage.getItem("menuOpen"); } catch (e) {}
+setMenu(isMobile() ? false : saved !== "0");
+$("menuBtn").onclick = () => setMenu(document.body.classList.contains("closed"));
+$("shade").onclick = () => setMenu(false);
+
+const fitTop = () => document.documentElement.style.setProperty("--top", document.querySelector("header").offsetHeight + "px");
+addEventListener("resize", fitTop); fitTop();
+document.addEventListener("keydown", e => { if (e.key === "Escape" && isMobile()) setMenu(false); });
+
+const fromHash = () => {
+  const g = (location.hash.match(/gid=(\d+)/) || [])[1];
+  return CONFIG.sheets.find(s => s.gid === g) || CONFIG.sheets[0];
+};
+window.addEventListener("hashchange", () => show(fromHash()));
+show(fromHash());
+</script>
+</body>
+</html>
